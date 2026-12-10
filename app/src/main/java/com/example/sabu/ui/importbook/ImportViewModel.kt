@@ -94,6 +94,7 @@ data class ImportUiState(
 class ImportViewModel(
     private val importRepository: ImportRepository,
     private val libraryRepository: LibraryRepository,
+    private val notifier: ImportNotifier = ImportNotifier.None,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ImportUiState())
@@ -282,6 +283,7 @@ class ImportViewModel(
         lastSummary = summary
         skippedFiles = emptyList()
         _uiState.update { it.copy(step = ImportStep.Hidden, result = summary) }
+        notifier.onImportFinished(summary)
     }
 
     // ---------- 4E / 4F: hasil ----------
@@ -298,7 +300,7 @@ class ImportViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as SabuApplication).container
-                ImportViewModel(container.importRepository, container.libraryRepository)
+                ImportViewModel(container.importRepository, container.libraryRepository, container.importNotifier)
             }
         }
     }

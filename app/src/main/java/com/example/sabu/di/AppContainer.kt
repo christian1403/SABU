@@ -19,6 +19,13 @@ import com.example.sabu.data.repository.RemoteAuthRepository
 import com.example.sabu.data.repository.RemoteExploreRepository
 import com.example.sabu.data.repository.RemoteImportRepository
 import com.example.sabu.data.repository.RemoteLibraryRepository
+import com.example.sabu.notification.AndroidImportNotifier
+import com.example.sabu.notification.PushTokenSync
+import com.example.sabu.notification.PushTokens
+import com.example.sabu.ui.importbook.ImportNotifier
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
  * Dependency injection sederhana (manual). Satu-satunya tempat yang memilih antara data dummy
@@ -48,12 +55,25 @@ class AppContainer(
         LocalCategoryStore(SharedPrefsKeyValueStore(appContext), userId = { session.user?.id })
     }
 
+    /** Untuk pekerjaan di luar layar (mis. mengirim token FCM baru ke server). */
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
+
     val authRepository: AuthRepository =
         if (useDummyAuth) {
             FakeAuthRepository(session)
         } else {
-            RemoteAuthRepository(api, session, deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim())
+            // Token FCM ikut dikirim saat Masuk/Daftar/Keluar (null bila Firebase belum dipasang).
+            RemoteAuthRepository(api, session, deviceName, fcmToken = { PushTokens.current(appContext) })
         }
+
+    /** Kirim token FCM yang berganti ke server. Null di mode dummy (tidak ada server). */
+    val pushTokenSync: PushTokenSync? =
+        if (useDummyAuth) null else PushTokenSync(api, session, deviceName, appScope)
+
+    /** Notifikasi lokal "impor selesai". */
+    val importNotifier: ImportNotifier = AndroidImportNotifier(appContext)
 
     val libraryRepository: LibraryRepository =
         if (useDummyLibrary) fakeLibrary else RemoteLibraryRepository(api, categoryStore)

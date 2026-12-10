@@ -63,6 +63,14 @@ data class LogoutRequest(
     @SerialName("fcm_token") val fcmToken: String? = null,
 )
 
+/** Body `POST /api/v1/fcm/token`: simpan/perbarui token FCM perangkat ini (mis. saat token berganti). */
+@Serializable
+data class FcmTokenRequest(
+    @SerialName("fcm_token") val fcmToken: String,
+    @SerialName("device_name") val deviceName: String,
+    val platform: String = PLATFORM_ANDROID,
+)
+
 /** `data` pada respons sukses login & register: token Laravel Sanctum + data user. */
 @Serializable
 data class AuthData(
