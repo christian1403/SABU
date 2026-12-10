@@ -1,0 +1,373 @@
+{
+  "info": {
+    "_postman_id": "a6f74e8c-94b3-4f88-90b5-sabu-api-v1",
+    "name": "Api-SABU (Satuan Buku) - Fase 1",
+    "description": "Koleksi Postman siap pakai untuk backend REST API SABU (Login, Daftar Akun, Upload/Download/Read E-Book PDF & EPUB, dan Notifikasi Firebase FCM).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "ebook_id",
+      "value": "1"
+    },
+    {
+      "key": "notification_id",
+      "value": "1"
+    },
+    {
+      "key": "fcm_token",
+      "value": "fcm-token-dummy-android-123"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register Akun Baru",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.token) {",
+                  "    pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Christian Chandra\",\n  \"username\": \"christian\",\n  \"email\": \"christian@sabu.app\",\n  \"password\": \"Rahasia123\",\n  \"password_confirmation\": \"Rahasia123\",\n  \"fcm_token\": \"{{fcm_token}}\",\n  \"device_name\": \"Pixel 8\",\n  \"platform\": \"android\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login (Dummy User: cpz / password)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.token) {",
+                  "    pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"cpz\",\n  \"password\": \"password\",\n  \"fcm_token\": \"{{fcm_token}}\",\n  \"device_name\": \"Postman Emulator\",\n  \"platform\": \"android\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Profil Saya (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fcm_token\": \"{{fcm_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. E-Books & Upload PDF",
+      "item": [
+        {
+          "name": "List E-Books (Semua / Search ?q=)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ebooks",
+              "host": ["{{base_url}}"],
+              "path": ["ebooks"],
+              "query": [
+                { "key": "q", "value": "Hikayat", "disabled": true },
+                { "key": "format", "value": "pdf", "disabled": true },
+                { "key": "per_page", "value": "15", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload E-Book PDF (+ Opsional Sampul)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" },
+                { "key": "judul", "value": "Modul Pemrograman Mobile", "type": "text" },
+                { "key": "penulis", "value": "Kelompok CPZ", "type": "text" },
+                { "key": "tahun", "value": "2026", "type": "text" },
+                { "key": "deskripsi", "value": "Catatan kuliah Jetpack Compose & Laravel API", "type": "text" },
+                { "key": "sampul", "type": "file", "src": "", "disabled": true }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/ebooks",
+              "host": ["{{base_url}}"],
+              "path": ["ebooks"]
+            }
+          }
+        },
+        {
+          "name": "Detail E-Book",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ebooks/{{ebook_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["ebooks", "{{ebook_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Download PDF",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ebooks/{{ebook_id}}/download",
+              "host": ["{{base_url}}"],
+              "path": ["ebooks", "{{ebook_id}}", "download"]
+            }
+          }
+        },
+        {
+          "name": "Baca Online (Stream PDF)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ebooks/{{ebook_id}}/read",
+              "host": ["{{base_url}}"],
+              "path": ["ebooks", "{{ebook_id}}", "read"]
+            }
+          }
+        },
+        {
+          "name": "Upload / Ganti Sampul E-Book",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "sampul", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/ebooks/{{ebook_id}}/cover",
+              "host": ["{{base_url}}"],
+              "path": ["ebooks", "{{ebook_id}}", "cover"]
+            }
+          }
+        },
+        {
+          "name": "Hapus E-Book",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ebooks/{{ebook_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["ebooks", "{{ebook_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Firebase FCM & Notifikasi",
+      "item": [
+        {
+          "name": "Simpan / Update FCM Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fcm_token\": \"{{fcm_token}}\",\n  \"device_name\": \"Xiaomi 14\",\n  \"platform\": \"android\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/fcm/token",
+              "host": ["{{base_url}}"],
+              "path": ["fcm", "token"]
+            }
+          }
+        },
+        {
+          "name": "Daftar Perangkat FCM Saya",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/fcm/tokens",
+              "host": ["{{base_url}}"],
+              "path": ["fcm", "tokens"]
+            }
+          }
+        },
+        {
+          "name": "Kirim Push Notification Firebase",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Selamat Datang di SABU\",\n  \"body\": \"Uji coba push notification Firebase berhasil!\",\n  \"data\": {\n    \"type\": \"test_notif\",\n    \"ebook_id\": \"1\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/notifications/send",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "send"]
+            }
+          }
+        },
+        {
+          "name": "Riwayat Notifikasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications",
+              "host": ["{{base_url}}"],
+              "path": ["notifications"]
+            }
+          }
+        },
+        {
+          "name": "Tandai Notifikasi Sudah Dibaca",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications/{{notification_id}}/read",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "{{notification_id}}", "read"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+
