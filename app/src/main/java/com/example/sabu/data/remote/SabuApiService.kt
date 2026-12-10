@@ -3,6 +3,7 @@ package com.example.sabu.data.remote
 import com.example.sabu.data.model.AddExternalBookRequest
 import com.example.sabu.data.model.ApiEnvelope
 import com.example.sabu.data.model.AuthData
+import com.example.sabu.data.model.FcmTokenRequest
 import com.example.sabu.data.model.EbookDto
 import com.example.sabu.data.model.LogoutRequest
 import com.example.sabu.data.model.MeData
@@ -52,6 +53,12 @@ interface SabuApiService {
 
     @GET("auth/me")
     suspend fun me(): Response<ApiEnvelope<MeData>>
+
+    // ---------- Push notification (API SABU v1, perlu token) ----------
+
+    /** Simpan / perbarui token FCM perangkat ini. */
+    @POST("fcm/token")
+    suspend fun saveFcmToken(@Body body: FcmTokenRequest): Response<ApiEnvelope<JsonObject>>
 
     // ---------- Pustaka & Impor: ebook (API SABU v1, perlu token) ----------
 

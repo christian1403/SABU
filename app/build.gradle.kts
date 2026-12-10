@@ -15,6 +15,13 @@ fun localProperty(key: String): String? {
     return props.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
 }
 
+// Firebase (push notification FCM) hanya aktif bila app/google-services.json sudah ditaruh.
+// Tanpa file itu build tetap jalan; notifikasi lokal (mis. "impor selesai") tetap bekerja.
+val hasGoogleServicesJson = file("google-services.json").exists()
+if (hasGoogleServicesJson) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+}
+
 android {
     namespace = "com.example.sabu"
     compileSdk {
@@ -42,6 +49,8 @@ android {
         buildConfigField("boolean", "USE_DUMMY_LIBRARY", localProperty("sabu.useDummyLibrary") ?: "false")
         // Jelajah: masih dummy karena API SABU v1 belum punya pencarian ebook eksternal.
         buildConfigField("boolean", "USE_DUMMY_EXPLORE", "true")
+        // True bila app/google-services.json ada (Firebase Cloud Messaging bisa dipakai).
+        buildConfigField("boolean", "FCM_ENABLED", hasGoogleServicesJson.toString())
     }
 
     buildTypes {
@@ -79,6 +88,10 @@ dependencies {
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.okhttp.logging.interceptor)
     implementation(libs.kotlinx.serialization.json)
+
+    // Push notification (Firebase Cloud Messaging)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -68,6 +68,7 @@ import com.example.sabu.data.model.PickedFile
 import com.example.sabu.data.model.formatFileSize
 import com.example.sabu.ui.auth.AuthTextField
 import com.example.sabu.ui.components.SabuIcons
+import com.example.sabu.ui.components.rememberNotificationPermissionRequest
 import com.example.sabu.ui.theme.SABUTheme
 import com.example.sabu.ui.theme.SabuChipMuted
 import com.example.sabu.ui.theme.SabuInk
@@ -101,13 +102,15 @@ fun ImportFlowHost(viewModel: ImportViewModel) {
             viewModel.onFilesPicked(emptyList())
         }
     }
+    // Android 13+: minta izin notifikasi saat pertama kali mulai impor, supaya "impor selesai" bisa dikabarkan.
+    val requestNotificationPermission = rememberNotificationPermissionRequest()
 
     ImportSheet(
         step = state.step,
         categories = state.categories,
         onDismiss = viewModel::dismiss,
-        onPickFiles = launchPicker,
-        onUseSamples = viewModel::onFilesPicked,
+        onPickFiles = { requestNotificationPermission(launchPicker) },
+        onUseSamples = { files -> requestNotificationPermission { viewModel.onFilesPicked(files) } },
         onTitleChange = viewModel::onTitleChange,
         onAuthorChange = viewModel::onAuthorChange,
         onToggleCategory = viewModel::toggleCategory,
