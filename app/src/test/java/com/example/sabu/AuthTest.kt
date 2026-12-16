@@ -13,8 +13,6 @@ import org.junit.Test
 
 class AuthTest {
 
-    // ---------- Validasi ----------
-
     @Test
     fun validateEmail_rejectsBlankAndMalformed() {
         assertEquals("Email wajib diisi", AuthValidator.email(""))
@@ -25,9 +23,9 @@ class AuthTest {
     @Test
     fun validateNewPassword_requiresLengthLettersAndDigits() {
         assertNotNull(AuthValidator.newPassword(""))
-        assertNotNull(AuthValidator.newPassword("ab12"))        // terlalu pendek
-        assertNotNull(AuthValidator.newPassword("abcdefgh"))    // tanpa angka
-        assertNotNull(AuthValidator.newPassword("12345678"))    // tanpa huruf
+        assertNotNull(AuthValidator.newPassword("ab12"))
+        assertNotNull(AuthValidator.newPassword("abcdefgh"))
+        assertNotNull(AuthValidator.newPassword("12345678"))
         assertNull(AuthValidator.newPassword("bacabuku1"))
     }
 
@@ -46,8 +44,6 @@ class AuthTest {
         assertNotNull(AuthValidator.loginIdentifier("  "))
         assertNull(AuthValidator.loginIdentifier("cpz"))
     }
-
-    // ---------- Login dummy ----------
 
     @Test
     fun fakeLogin_successSavesSession() = runBlocking {
@@ -82,8 +78,6 @@ class AuthTest {
         assertTrue(repo.login("offline@sabu.id", "x") is ApiResult.NetworkError)
     }
 
-    // ---------- Daftar dummy ----------
-
     @Test
     fun fakeRegister_successLogsInAndAccountCanLoginAgain() = runBlocking {
         val session = SessionManager()
@@ -97,7 +91,6 @@ class AuthTest {
         repo.logout()
         assertNull(session.user)
         assertTrue(repo.login("baru@sabu.id", "bacabuku1") is ApiResult.Success)
-        // Bisa juga masuk dengan username.
         assertTrue(repo.login("christian_1", "bacabuku1") is ApiResult.Success)
     }
 

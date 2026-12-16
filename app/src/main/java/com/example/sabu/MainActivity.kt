@@ -28,8 +28,6 @@ class MainActivity : ComponentActivity() {
             SABUTheme {
                 LocalNetworkPermissionGate()
 
-                // Navigasi sederhana: Masuk ↔ Daftar → MainScreen (Jelajah | Pustaka).
-                // Diganti Navigation Compose saat layar detail (pembaca, impor) mulai dibuat.
                 var currentUser by remember { mutableStateOf(container.session.user) }
                 var authMode by rememberSaveable { mutableStateOf(AuthMode.Login) }
                 val scope = rememberCoroutineScope()

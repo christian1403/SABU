@@ -7,19 +7,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * Implementasi dummy (tanpa server). Meniru perilaku API SABU v1, termasuk jeda jaringan
- * dan pesan error-nya, supaya UI bisa dites tanpa backend. Aktif bila `USE_DUMMY_AUTH = true`.
- *
- * Akun dummy (masuk dengan email **atau** username):
- * - demo@sabu.id / demo   · sabu1234  → berhasil masuk
- * - admin@sabu.id / admin · admin1234 → berhasil masuk
- * - cpz@sabu.app / cpz    · password  → sama dengan user dummy di server
- * - offline@sabu.id                   → simulasi gagal koneksi (login & daftar)
- * - selain itu                        → 401 "Email/username atau kata sandi salah."
- *
- * Akun yang dibuat lewat layar Daftar ikut tersimpan di sini (hanya di memori).
- */
 class FakeAuthRepository(
     private val session: SessionManager,
     private val networkDelayMs: Long = 1_200,
@@ -61,8 +48,6 @@ class FakeAuthRepository(
         val usernameKey = username?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
         if (emailKey == OFFLINE_EMAIL) return offline()
 
-        // Meniru aturan validasi server: nama min 2, username unik & [A-Za-z0-9_-], email unik,
-        // kata sandi min 8 + angka + confirmed.
         val errors = mutableMapOf<String, String>()
         if (name.trim().length < 2) errors["name"] = "Nama minimal 2 karakter."
         if (usernameKey != null && !USERNAME_REGEX.matches(usernameKey)) {

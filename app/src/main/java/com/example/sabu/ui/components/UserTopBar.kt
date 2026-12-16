@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sabu.data.model.User
 
-/** Judul layar besar + avatar akun (menu: nama, email, Keluar). Dipakai Pustaka & Jelajah. */
 @Composable
 fun UserTopBar(title: String, user: User, onLogout: () -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }

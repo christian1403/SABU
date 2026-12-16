@@ -7,7 +7,6 @@ import kotlinx.coroutines.CancellationException
 import retrofit2.Response
 import java.io.IOException
 
-/** Menjalankan panggilan Retrofit dan mengubah hasil/exception-nya menjadi [ApiResult]. */
 suspend fun <T : Any> safeApiCall(call: suspend () -> Response<T>): ApiResult<T> {
     return try {
         val response = call()
@@ -26,7 +25,6 @@ suspend fun <T : Any> safeApiCall(call: suspend () -> Response<T>): ApiResult<T>
                     "Buka Setelan › Aplikasi › SABU › Izin, lalu izinkan \"Perangkat di sekitar\" (jaringan lokal)."
             )
         }
-        // Build debug: tampilkan penyebab teknis (mis. timeout ke 10.0.2.2:8000) supaya mudah dilacak.
         val detail = if (BuildConfig.DEBUG) "\n(${e::class.simpleName}: ${e.message})" else ""
         ApiResult.NetworkError("Tidak bisa terhubung ke server. Periksa koneksi internetmu.$detail")
     } catch (e: Exception) {

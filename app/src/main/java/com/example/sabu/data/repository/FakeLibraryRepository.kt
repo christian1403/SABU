@@ -13,11 +13,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/**
- * Data Pustaka dummy, sama dengan isi mockup 2A–2C:
- * 9 buku, 5 kategori; "Hikayat" berisi 2 buku, "Puisi" sengaja kosong (empty state 2C).
- * Buku hasil impor dan kategori baru ditambahkan ke sini (hanya di memori).
- */
 class FakeLibraryRepository(private val networkDelayMs: Long = 700) : LibraryRepository {
 
     private val mutex = Mutex()
@@ -31,7 +26,6 @@ class FakeLibraryRepository(private val networkDelayMs: Long = 700) : LibraryRep
     )
     private var nextCategoryId = 6L
 
-    // Urutan awal = terakhir dibaca (paling atas paling baru).
     private val books = mutableListOf(
         book(1, "Max Havelaar", "Multatuli", BookSource.EXTERNAL, "#2F4B3A", 1, "gutenberg-max-havelaar"),
         book(2, "Habis Gelap Terbitlah Terang", "R.A. Kartini", BookSource.EXTERNAL, "#6B3A0A", 3, "openlib-habis-gelap"),
@@ -62,7 +56,6 @@ class FakeLibraryRepository(private val networkDelayMs: Long = 700) : LibraryRep
                     it.title.contains(q, ignoreCase = true) ||
                     it.author.orEmpty().contains(q, ignoreCase = true)
             }
-            // Paling baru dibaca ATAU ditambahkan di atas (buku hasil impor langsung muncul pertama, mockup 4E).
             .sortedByDescending { maxOf(it.lastReadAt.orEmpty(), it.addedAt.orEmpty()) }
         return ApiResult.Success(result)
     }
@@ -86,7 +79,6 @@ class FakeLibraryRepository(private val networkDelayMs: Long = 700) : LibraryRep
         }
     }
 
-    /** Dipakai [FakeImportRepository]: menyimpan buku hasil impor. */
     suspend fun addImportedBook(title: String, author: String?, categoryIds: List<Long>, format: BookFormat): Book =
         mutex.withLock {
             val id = nextBookId++
@@ -102,14 +94,9 @@ class FakeLibraryRepository(private val networkDelayMs: Long = 700) : LibraryRep
             ).also { books += it }
         }
 
-    /** Dipakai [FakeExploreRepository]: buku di Pustaka berdasarkan ID eksternalnya. */
     suspend fun booksByExternalId(): Map<String, Book> =
         mutex.withLock { books.filter { it.externalId != null }.associateBy { it.externalId!! } }
 
-    /**
-     * Dipakai [FakeExploreRepository]: tambahkan buku eksternal ke Pustaka,
-     * atau ganti kategorinya bila sudah ada. Kembali dengan buku hasilnya.
-     */
     suspend fun upsertExternalBook(
         externalId: String,
         title: String,
@@ -155,8 +142,6 @@ class FakeLibraryRepository(private val networkDelayMs: Long = 700) : LibraryRep
             source = source,
             coverColor = color,
             categoryIds = listOf(categoryId),
-            // Dihitung mundur dari sekarang (id 1 = 1 jam lalu, id 2 = 2 jam lalu, ...) supaya urutan
-            // "terakhir dibaca" konsisten dan buku hasil impor (sekarang) selalu paling atas.
             lastReadAt = isoAt(System.currentTimeMillis() - id * HOUR_MS),
             format = if (source == BookSource.LOCAL && id % 2 == 1L) "pdf" else "epub",
             addedAt = isoAt(System.currentTimeMillis() - 30 * 24 * HOUR_MS),

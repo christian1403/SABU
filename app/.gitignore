@@ -1,1 +1,3 @@
 /build
+# Konfigurasi Firebase per developer/project; unduh dari Firebase Console (lihat PROGRESS.md 2.6).
+google-services.json

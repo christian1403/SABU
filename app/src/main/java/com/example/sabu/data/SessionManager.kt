@@ -2,11 +2,6 @@ package com.example.sabu.data
 
 import com.example.sabu.data.model.User
 
-/**
- * Menyimpan token & user yang sedang login.
- * Saat ini hanya di memori (hilang saat app ditutup).
- * TODO: simpan token di DataStore agar user tetap login setelah app dibuka ulang.
- */
 class SessionManager {
     @Volatile var token: String? = null
         private set

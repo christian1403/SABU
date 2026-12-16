@@ -8,7 +8,6 @@ import com.example.sabu.data.model.ExternalBook
 import com.example.sabu.data.remote.SabuApiService
 import com.example.sabu.data.remote.safeApiCall
 
-/** Implementasi yang memanggil API Laravel. Aktif bila `USE_DUMMY_EXPLORE = false`. */
 class RemoteExploreRepository(private val api: SabuApiService) : ExploreRepository {
 
     override suspend fun getSections(): ApiResult<List<ExploreSection>> =

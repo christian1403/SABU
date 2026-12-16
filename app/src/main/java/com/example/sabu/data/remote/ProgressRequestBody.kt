@@ -7,10 +7,6 @@ import okhttp3.RequestBody
 import okio.BufferedSink
 import java.io.FileNotFoundException
 
-/**
- * Body upload yang membaca file langsung dari `content://` URI (tanpa memuat semuanya ke memori)
- * sambil melaporkan progres ke [onProgress] (0f..1f).
- */
 class ProgressRequestBody(
     private val resolver: ContentResolver,
     private val uri: Uri,
@@ -23,7 +19,6 @@ class ProgressRequestBody(
 
     override fun contentLength(): Long = if (length > 0) length else -1
 
-    /** Body hanya boleh dibaca sekali; juga membuat logging interceptor tidak ikut membaca isinya. */
     override fun isOneShot(): Boolean = true
 
     override fun writeTo(sink: BufferedSink) {
