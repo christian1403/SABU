@@ -21,25 +21,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Tampilan yang sedang aktif di tab Jelajah. */
 sealed interface ExploreMode {
-    /** 3A: rak-rak rekomendasi. */
     data object Home : ExploreMode
 
-    /** 3B/3E/3F/3G: pencarian. */
     data object Search : ExploreMode
 
-    /** "Lihat semua" satu rak. */
     data class Section(val id: String, val title: String) : ExploreMode
 }
 
-/** Error daftar: offline (3G) dibedakan dari error lain supaya pesannya tepat. */
 sealed interface ListError {
     data object Offline : ListError
     data class Other(val message: String) : ListError
 }
 
-/** Sheet "Tambahkan ke kategori" (3C) dan halaman "Kategori baru" di dalamnya (3D). */
 data class AddToCategoryState(
     val book: ExternalBook,
     val categories: List<Category> = emptyList(),
@@ -52,7 +46,6 @@ data class AddToCategoryState(
     val saveError: String? = null,
 )
 
-/** Event satu kali untuk snackbar setelah buku disimpan. */
 data class ExploreMessage(val text: String, val book: Book, val isNewInLibrary: Boolean)
 
 data class ExploreUiState(
@@ -62,7 +55,6 @@ data class ExploreUiState(
 
     val mode: ExploreMode = ExploreMode.Home,
     val query: String = "",
-    /** Kata kunci yang hasilnya sedang ditampilkan (bisa beda dengan [query] saat user masih mengetik). */
     val searchedQuery: String = "",
     val results: List<ExternalBook> = emptyList(),
     val resultsLoading: Boolean = false,
@@ -86,8 +78,6 @@ class ExploreViewModel(
         loadSections()
     }
 
-    // ---------- 3A: beranda ----------
-
     fun loadSections() {
         viewModelScope.launch {
             _uiState.update { it.copy(sectionsLoading = true, sectionsError = null) }
@@ -105,11 +95,8 @@ class ExploreViewModel(
         runListRequest { exploreRepository.getSectionBooks(section.id) }
     }
 
-    // ---------- 3B: pencarian ----------
-
     fun openSearch() = _uiState.update { it.copy(mode = ExploreMode.Search) }
 
-    /** Tombol kembali di kotak cari / tombol Back Android: kembali ke beranda Jelajah. */
     fun backToHome() {
         listJob?.cancel()
         _uiState.update {
@@ -130,14 +117,12 @@ class ExploreViewModel(
         }
     }
 
-    /** Tombol cari di keyboard: langsung cari tanpa menunggu. */
     fun submitSearch() {
         if (_uiState.value.query.isNotBlank()) search(debounceMs = 0)
     }
 
     fun clearQuery() = onQueryChange("")
 
-    /** Tombol "Coba lagi" (3G / error lain). */
     fun retry() {
         when (val mode = _uiState.value.mode) {
             ExploreMode.Home -> loadSections()
@@ -171,8 +156,6 @@ class ExploreViewModel(
             }
         }
     }
-
-    // ---------- 3C: tambahkan ke kategori ----------
 
     fun openAddToCategory(book: ExternalBook) {
         _uiState.update { it.copy(sheet = AddToCategoryState(book)) }
@@ -216,7 +199,6 @@ class ExploreViewModel(
             names.isEmpty() -> "Ditambahkan ke Pustaka"
             else -> "Ditambahkan ke ${names.joinToString(", ")}"
         }
-        // Perbarui status "sudah di Pustaka" di semua daftar yang sedang tampil.
         val updated: (ExternalBook) -> ExternalBook = {
             if (it.id == sheet.book.id) it.copy(libraryBookId = book.id, categoryIds = book.categoryIds) else it
         }
@@ -232,8 +214,6 @@ class ExploreViewModel(
 
     fun consumeMessage() = _uiState.update { it.copy(message = null) }
 
-    // ---------- 3D: kategori baru ----------
-
     fun showNewCategory() = updateSheet { it.copy(showNewCategory = true, newCategoryName = "", newCategoryError = null) }
 
     fun backToCategoryList() = updateSheet { it.copy(showNewCategory = false, newCategoryError = null) }
@@ -241,7 +221,6 @@ class ExploreViewModel(
     fun onNewCategoryNameChange(value: String) =
         updateSheet { it.copy(newCategoryName = value.take(CATEGORY_NAME_MAX), newCategoryError = null) }
 
-    /** "Buat & tambahkan": buat kategori, centang, lalu langsung simpan buku ke dalamnya. */
     fun createCategoryAndAdd() {
         val sheet = _uiState.value.sheet ?: return
         if (sheet.isSaving) return

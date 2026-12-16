@@ -26,17 +26,7 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/**
- * Endpoint API Laravel (base URL `.../api/v1/`, lihat [ApiClient]).
- * Rute yang perlu login memakai header `Authorization: Bearer <token>`,
- * yang ditambahkan otomatis oleh interceptor di [ApiClient].
- *
- * Auth, Pustaka, dan Impor sudah sesuai API SABU v1 (Postman collection). Endpoint Jelajah masih
- * rancangan dari app dan baru dipakai saat `USE_DUMMY_EXPLORE = false`.
- */
 interface SabuApiService {
-
-    // ---------- Auth (API SABU v1) ----------
 
     @GET("health")
     suspend fun health(): Response<ApiEnvelope<JsonObject>>
@@ -44,7 +34,6 @@ interface SabuApiService {
     @POST("auth/login")
     suspend fun login(@Body body: LoginRequest): Response<ApiEnvelope<AuthData>>
 
-    /** Membuat akun lalu langsung mengembalikan token (user otomatis masuk). */
     @POST("auth/register")
     suspend fun register(@Body body: RegisterRequest): Response<ApiEnvelope<AuthData>>
 
@@ -54,19 +43,9 @@ interface SabuApiService {
     @GET("auth/me")
     suspend fun me(): Response<ApiEnvelope<MeData>>
 
-    // ---------- Push notification (API SABU v1, perlu token) ----------
-
-    /** Simpan / perbarui token FCM perangkat ini. */
     @POST("fcm/token")
     suspend fun saveFcmToken(@Body body: FcmTokenRequest): Response<ApiEnvelope<JsonObject>>
 
-    // ---------- Pustaka & Impor: ebook (API SABU v1, perlu token) ----------
-
-    /**
-     * Ebook yang boleh dilihat user: miliknya sendiri + katalog eksternal (admin: semua).
-     * Urut dari ID terbaru, terpaginasi (`meta.last_page`).
-     * @param query cari di judul & penulis; null = semua.
-     */
     @GET("ebooks")
     suspend fun getEbooks(
         @Query("q") query: String? = null,
@@ -74,10 +53,6 @@ interface SabuApiService {
         @Query("per_page") perPage: Int = 100,
     ): Response<ApiEnvelope<List<EbookDto>>>
 
-    /**
-     * Unggah satu file PDF/EPUB (multipart). Sukses: 201 `{"data": {...ebook}}`.
-     * Server mengecek isi file: bukan PDF/EPUB valid → 415; terlalu besar → 413 / 422 `errors.file`.
-     */
     @Multipart
     @POST("ebooks")
     suspend fun uploadEbook(
@@ -86,25 +61,18 @@ interface SabuApiService {
         @Part("penulis") penulis: RequestBody?,
     ): Response<ApiEnvelope<EbookDto>>
 
-    /** Hapus ebook milik user (file & sampul ikut dihapus di server). */
     @DELETE("ebooks/{id}")
     suspend fun deleteEbook(@Path("id") id: Long): Response<ApiEnvelope<JsonObject>>
 
-    // ---------- Jelajah (perlu token) ----------
-
-    /** Rak rekomendasi di beranda Jelajah. */
     @GET("explore/sections")
     suspend fun getExploreSections(): Response<DataResponse<List<ExploreSection>>>
 
-    /** Semua buku dalam satu rak ("Lihat semua"). */
     @GET("explore/sections/{id}")
     suspend fun getExploreSectionBooks(@Path("id") sectionId: String): Response<DataResponse<List<ExternalBook>>>
 
-    /** Cari ebook di sumber eksternal (judul atau penulis). */
     @GET("explore/search")
     suspend fun searchExternalBooks(@Query("q") query: String): Response<DataResponse<List<ExternalBook>>>
 
-    /** Tambahkan buku eksternal ke Pustaka, atau ganti kategorinya bila sudah ada. 201 = baru, 200 = diperbarui. */
     @POST("books/external")
     suspend fun addExternalBook(@Body body: AddExternalBookRequest): Response<DataResponse<Book>>
 }

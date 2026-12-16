@@ -40,14 +40,12 @@ enum class MainTab(val label: String, val icon: ImageVector, val selectedIcon: I
     Library("Pustaka", SabuIcons.LibraryOutline, SabuIcons.Library),
 }
 
-/** Kerangka setelah login: bottom navigation Jelajah | Pustaka (Pustaka terbuka lebih dulu) + alur impor. */
 @Composable
 fun MainScreen(user: User, onLogout: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(MainTab.Library) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // Key per user: setelah ganti akun, data lama tidak terbawa.
     val libraryViewModel: LibraryViewModel = viewModel(key = "library-${user.id}", factory = LibraryViewModel.Factory)
     val importViewModel: ImportViewModel = viewModel(key = "import-${user.id}", factory = ImportViewModel.Factory)
     val exploreViewModel: ExploreViewModel = viewModel(key = "explore-${user.id}", factory = ExploreViewModel.Factory)
@@ -59,7 +57,6 @@ fun MainScreen(user: User, onLogout: () -> Unit) {
         }
     }
 
-    // Hasil impor → muat ulang Pustaka, tandai buku baru, tampilkan snackbar (mockup 4E/4F).
     LaunchedEffect(importViewModel) {
         importViewModel.uiState.map { it.result }.filterNotNull().collect { summary ->
             importViewModel.consumeResult()
@@ -76,7 +73,6 @@ fun MainScreen(user: User, onLogout: () -> Unit) {
         }
     }
 
-    // Buku dari Jelajah disimpan → muat ulang Pustaka, snackbar "Ditambahkan ke …" / Buka.
     LaunchedEffect(exploreViewModel) {
         exploreViewModel.uiState.map { it.message }.filterNotNull().collect { message ->
             exploreViewModel.consumeMessage()
@@ -134,7 +130,6 @@ private const val ACTION_READ = "Baca"
 private const val ACTION_DETAILS = "Lihat detail"
 private const val ACTION_OPEN_LIBRARY = "Buka"
 
-/** Teks snackbar setelah impor. Null = tidak perlu snackbar (mis. dibatalkan sebelum ada file). */
 private fun importSnackbarText(summary: ImportSummary): Pair<String, String?>? {
     val added = summary.added.size
     val notAdded = summary.notAddedCount

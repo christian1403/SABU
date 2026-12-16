@@ -42,13 +42,10 @@ class ExploreTest {
 
     private fun newViewModel() = ExploreViewModel(explore, library)
 
-    // ---------- Repository ----------
-
     @Test
     fun search_hikayat_returnsFiveBooks_withLibraryStatus() = runBlocking {
         val result = explore.search("hikayat") as ApiResult.Success
         assertEquals(5, result.data.size)
-        // Hang Tuah & Hikayat Abdullah sudah ada di dummy Pustaka.
         assertTrue(result.data.first { it.title == "Hikayat Hang Tuah" }.isInLibrary)
         assertFalse(result.data.first { it.title == "Hikayat Raja-Raja Pasai" }.isInLibrary)
     }
@@ -70,13 +67,10 @@ class ExploreTest {
         assertEquals(listOf(2L), book.categoryIds)
         val inHikayat = (library.getBooks(categoryId = 2L) as ApiResult.Success).data
         assertTrue(inHikayat.any { it.id == book.id })
-        // Menambahkan lagi tidak membuat duplikat, hanya mengganti kategori.
         val again = (explore.addToLibrary("gutenberg-raja-pasai", listOf(1L)) as ApiResult.Success).data
         assertEquals(book.id, again.id)
         assertEquals(listOf(1L), again.categoryIds)
     }
-
-    // ---------- ViewModel ----------
 
     @Test
     fun init_loadsSections() = runTest(dispatcher) {

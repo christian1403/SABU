@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Izinkan HTTP biasa (tanpa HTTPS) HANYA ke server pengembangan lokal.
-    Tambahkan IP LAN komputer di sini bila menguji di HP fisik.
-    Saat produksi, API wajib pakai HTTPS dan blok ini bisa dihapus.
--->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">10.0.2.2</domain>

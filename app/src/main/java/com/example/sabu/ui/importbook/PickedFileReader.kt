@@ -5,7 +5,6 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import com.example.sabu.data.model.PickedFile
 
-/** Membaca nama, ukuran, dan tipe file dari URI hasil pemilih file Android (mockup 4B). */
 fun readPickedFile(context: Context, uri: Uri): PickedFile {
     var name: String? = null
     var size: Long? = null
@@ -29,15 +28,9 @@ fun readPickedFile(context: Context, uri: Uri): PickedFile {
     )
 }
 
-/**
- * File contoh untuk mode dummy (emulator biasanya tidak punya file EPUB/PDF).
- * Hanya muncul bila `USE_DUMMY_LIBRARY = true`.
- */
 object SampleFiles {
-    /** Satu file → langsung ke layar "Periksa detail buku" (4C). */
     val single = listOf(PickedFile(null, "catatan-kuliah.epub", 2_516_582, "application/epub+zip"))
 
-    /** Lima file, satu .docx → dialog format tidak didukung (4F), lalu progres 4 file (4D). */
     val multiple = listOf(
         PickedFile(null, "modul-algoritma.pdf", 5_400_000, "application/pdf"),
         PickedFile(null, "salah-asuhan.epub", 1_200_000, "application/epub+zip"),

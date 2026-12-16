@@ -30,7 +30,6 @@ import com.example.sabu.ui.theme.SabuPaper
 import com.example.sabu.ui.theme.SabuTeal
 import com.example.sabu.ui.theme.SabuTealContainer
 
-/** Ikon tumpukan buku SABU (digambar ulang dari SVG di mockup, viewBox 96×96). */
 @Composable
 fun SabuLogoMark(modifier: Modifier = Modifier, size: Dp = 76.dp) {
     Box(
@@ -61,7 +60,6 @@ fun SabuLogoMark(modifier: Modifier = Modifier, size: Dp = 76.dp) {
     }
 }
 
-/** Header kecil: logo 48dp + "SABU" (layar Daftar, mockup 1C). */
 @Composable
 fun SabuCompactHeader(modifier: Modifier = Modifier) {
     Row(
@@ -81,7 +79,6 @@ fun SabuCompactHeader(modifier: Modifier = Modifier) {
     }
 }
 
-/** Logo + wordmark "SABU / Satuan Buku" seperti di header layar Masuk. */
 @Composable
 fun SabuBrandHeader(modifier: Modifier = Modifier) {
     Row(
