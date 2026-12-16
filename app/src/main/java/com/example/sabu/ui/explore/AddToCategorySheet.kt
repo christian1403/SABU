@@ -51,7 +51,6 @@ import com.example.sabu.data.model.formatFileSize
 import com.example.sabu.ui.components.SabuIcons
 import com.example.sabu.ui.theme.SABUTheme
 
-/** Sheet "Tambahkan ke kategori" (3C) dan "Kategori baru" (3D) di dalam sheet yang sama. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddToCategorySheet(
@@ -260,8 +259,6 @@ private fun NewCategoryContent(
         }
     }
 }
-
-// ---------- Preview (isi sheet saja, tanpa ModalBottomSheet) ----------
 
 private val previewBook = ExternalBook(
     "openlib-hikayat-abdullah", "Hikayat Abdullah", "Abdullah Munsyi", "Open Library", "pdf", 3_200_000, coverColor = "#5C4300",

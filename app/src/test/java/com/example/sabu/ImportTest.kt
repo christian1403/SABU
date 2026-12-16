@@ -49,8 +49,6 @@ class ImportTest {
 
     private fun TestScope.idle() = advanceUntilIdle()
 
-    // ---------- Helper ----------
-
     @Test
     fun titleFromFileName_prettifies() {
         assertEquals("Catatan Kuliah", titleFromFileName("catatan-kuliah.epub"))
@@ -72,8 +70,6 @@ class ImportTest {
         assertNull(formatFileSize(null))
     }
 
-    // ---------- Repository dummy ----------
-
     @Test
     fun fakeImport_addsBookToLibraryOnTop() = runBlocking {
         val file = PickedFile(null, "sejarah-nusantara.epub", 1_000, "application/epub+zip")
@@ -85,7 +81,7 @@ class ImportTest {
         assertEquals(1f, progress.last())
         assertEquals("epub", book.format)
         val books = (library.getBooks() as ApiResult.Success).data
-        assertEquals(book.id, books.first().id) // buku baru di paling atas (mockup 4E)
+        assertEquals(book.id, books.first().id)
         assertEquals(1, (library.getBooks(categoryId = 4, query = "nusantara") as ApiResult.Success).data.size)
     }
 
@@ -103,8 +99,6 @@ class ImportTest {
         assertEquals(422, dup.code)
         assertTrue(dup.fieldErrors.containsKey("name"))
     }
-
-    // ---------- ViewModel alur impor ----------
 
     @Test
     fun singleFile_goesToReview_thenImports() = runTest(dispatcher) {
@@ -153,18 +147,17 @@ class ImportTest {
 
         val summary = vm.uiState.value.result!!
         assertEquals(4, summary.added.size)
-        assertEquals(1, summary.skipped.size) // "4 buku ditambahkan, 1 dilewati" (mockup 4F)
+        assertEquals(1, summary.skipped.size)
     }
 
     @Test
     fun cancelRemaining_marksUnfinishedAsCancelled() = runTest(dispatcher) {
-        // Impor lambat supaya bisa dibatalkan di tengah jalan.
         val slow = FakeImportRepository(library, minDurationMs = 1_000, msPerMb = 0)
         val vm = ImportViewModel(slow, library)
         val files = SampleFiles.multiple.filter { it.isSupported }
         vm.onFilesPicked(files)
 
-        dispatcher.scheduler.advanceTimeBy(1_500) // file pertama selesai, file kedua sedang disalin
+        dispatcher.scheduler.advanceTimeBy(1_500)
         val progress = vm.uiState.value.step as ImportStep.Progress
         assertEquals(ImportStatus.Done, progress.items[0].status)
         assertEquals(ImportStatus.Copying, progress.items[1].status)

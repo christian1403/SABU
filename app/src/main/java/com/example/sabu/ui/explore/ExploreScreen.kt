@@ -78,7 +78,6 @@ import com.example.sabu.ui.theme.SabuTealDeep
 import androidx.core.graphics.toColorInt
 import androidx.compose.ui.graphics.Color
 
-/** Tab Jelajah (mockup 3A–3G). Sheet kategori ada di [AddToCategorySheet]. */
 @Composable
 fun ExploreRoute(
     user: User,
@@ -89,7 +88,6 @@ fun ExploreRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Tombol Back Android: dari pencarian / "Lihat semua" kembali ke beranda Jelajah.
     BackHandler(enabled = state.mode != ExploreMode.Home && state.sheet == null, onBack = viewModel::backToHome)
 
     ExploreScreen(
@@ -164,9 +162,6 @@ fun ExploreScreen(
     }
 }
 
-// ---------- Kotak cari ----------
-
-/** Kotak cari di beranda Jelajah (3A); diketuk → mode pencarian. */
 @Composable
 private fun IdleSearchBar(onClick: () -> Unit) {
     Row(
@@ -187,7 +182,6 @@ private fun IdleSearchBar(onClick: () -> Unit) {
     }
 }
 
-/** Kotak cari aktif (3B/3E): tombol kembali, input, hapus, dan garis loading di bawahnya. */
 @Composable
 private fun ActiveSearchBar(
     query: String,
@@ -273,8 +267,6 @@ private fun SectionTopBar(title: String, onBack: () -> Unit) {
     }
 }
 
-// ---------- 3A: beranda ----------
-
 @Composable
 private fun ExploreHome(
     state: ExploreUiState,
@@ -325,11 +317,9 @@ private fun ExploreHome(
 fun ExternalBook.coverColorOrDefault(): Color =
     coverColor?.let { runCatching { Color(it.toColorInt()) }.getOrNull() } ?: SabuTeal
 
-/** "EPUB · 1,8 MB" */
 private fun ExternalBook.formatAndSize(): String =
     listOfNotNull(format?.uppercase(), formatFileSize(sizeBytes)).joinToString(" · ")
 
-/** Kartu buku di rak horizontal (3A). Label "Di Pustaka" bila sudah ditambahkan. */
 @Composable
 private fun ShelfBookCard(book: ExternalBook, onClick: () -> Unit) {
     val author = book.author ?: "Penulis belum diketahui"
@@ -382,8 +372,6 @@ private fun ShelfBookCard(book: ExternalBook, onClick: () -> Unit) {
         Text(author, fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
-
-// ---------- 3B / 3E / 3F / 3G: daftar hasil ----------
 
 @Composable
 private fun SearchResults(
@@ -441,7 +429,6 @@ private fun MetaText(text: String) {
     )
 }
 
-/** Satu baris hasil (3B): sampul kecil, judul, penulis, label EKSTERNAL + sumber · format · ukuran, tombol kategori. */
 @Composable
 private fun ResultRow(book: ExternalBook, onClick: () -> Unit) {
     val author = book.author ?: "Penulis belum diketahui"
@@ -518,7 +505,6 @@ internal fun SmallCover(book: ExternalBook, width: Int, height: Int) {
     }
 }
 
-/** 3G offline atau error lain. */
 @Composable
 private fun ListErrorState(error: ListError, onRetry: () -> Unit, onOpenLibrary: () -> Unit) {
     when (error) {
@@ -541,8 +527,6 @@ private fun ListErrorState(error: ListError, onRetry: () -> Unit, onOpenLibrary:
         )
     }
 }
-
-// ---------- 3E: kerangka loading ----------
 
 @Composable
 private fun pulseAlpha(): Float {
@@ -608,8 +592,6 @@ private fun ShelfSkeleton() {
         }
     }
 }
-
-// ---------- Preview ----------
 
 private val previewUser = User(1, "Christian", "demo@sabu.id")
 private val previewHikayat = listOf(

@@ -19,10 +19,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
-/**
- * Memastikan model JSON cocok dengan API SABU v1. Contoh respons di sini disalin dari
- * server lokal (`php artisan serve`, 6 Desember 2026).
- */
 class AuthApiContractTest {
 
     private val json = ApiClient.json
@@ -88,10 +84,6 @@ class AuthApiContractTest {
         assertFalse(LocalNetworkAccess.isLocalNetworkHost("8.8.8.8"))
     }
 
-    /**
-     * Uji langsung ke server lokal. Hanya jalan bila env `SABU_LIVE_API=1`
-     * (mis. `$env:SABU_LIVE_API=1; .\gradlew.bat testDebugUnitTest`). Login akun dummy server lalu logout.
-     */
     @Test
     fun live_loginAndLogout_withServerDummyUser() = runBlocking {
         assumeTrue(System.getenv("SABU_LIVE_API") == "1")

@@ -71,7 +71,6 @@ import com.example.sabu.ui.components.SabuIcons
 import com.example.sabu.ui.components.UserTopBar
 import com.example.sabu.ui.theme.SABUTheme
 
-/** Beranda / Pustaka (mockup 2A semua buku, 2B kategori aktif, 2C kategori kosong). */
 @Composable
 fun LibraryRoute(
     user: User,
@@ -79,8 +78,6 @@ fun LibraryRoute(
     onImportClick: () -> Unit,
     onBookClick: (Book) -> Unit,
     modifier: Modifier = Modifier,
-    // Key per user: setelah keluar lalu masuk dengan akun lain, data pustaka lama tidak terbawa.
-    // MainScreen memberikan instance yang sama supaya hasil impor bisa memuat ulang Pustaka.
     viewModel: LibraryViewModel = viewModel(key = "library-${user.id}", factory = LibraryViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -206,7 +203,6 @@ private fun metaText(state: LibraryUiState): String {
     return when {
         state.query.isNotBlank() -> "$n hasil untuk “${state.query.trim()}”"
         category != null -> "$n buku di ${category.name}"
-        // Server belum mencatat riwayat baca, jadi urutannya "terbaru ditambahkan" (dummy: terakhir dibaca).
         else -> if (BuildConfig.USE_DUMMY_LIBRARY) "$n buku · terakhir dibaca" else "$n buku · terbaru ditambahkan"
     }
 }
@@ -279,7 +275,6 @@ private fun CategoryChips(categories: List<Category>, selectedId: Long?, onSelec
 private fun BookGrid(books: List<Book>, newBookIds: Set<Long>, onBookClick: (Book) -> Unit) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
-        // Ruang bawah ekstra supaya kartu terakhir tidak tertutup tombol "Impor buku".
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -290,8 +285,6 @@ private fun BookGrid(books: List<Book>, newBookIds: Set<Long>, onBookClick: (Boo
         }
     }
 }
-
-// ---------- Preview ----------
 
 private val previewUser = User(1, "Christian", "demo@sabu.id")
 private val previewCategories = listOf(

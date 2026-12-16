@@ -22,7 +22,6 @@ data class LoginUiState(
     val passwordVisible: Boolean = false,
     val identifierError: String? = null,
     val passwordError: String? = null,
-    /** Pesan di kotak merah atas form (mockup 1B), mis. kredensial salah / gagal koneksi. */
     val bannerError: String? = null,
     val isLoading: Boolean = false,
     val loggedInUser: User? = null,
@@ -62,8 +61,6 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
                 is ApiResult.HttpError -> _uiState.update {
                     it.copy(
                         isLoading = false,
-                        // Error validasi 422 dari Laravel ditampilkan di bawah field masing-masing.
-                        // Server mengirim error field email/username dengan kunci "email".
                         identifierError = result.fieldErrors["email"] ?: result.fieldErrors["username"],
                         passwordError = result.fieldErrors["password"],
                         bannerError = result.message,
@@ -76,7 +73,6 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
         }
     }
 
-    /** Dipanggil setelah UI berpindah ke layar berikutnya, supaya event sukses tidak terpicu dua kali. */
     fun onLoginHandled() = _uiState.update { LoginUiState() }
 
     companion object {

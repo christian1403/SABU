@@ -45,7 +45,6 @@ import com.example.sabu.ui.components.SabuBrandHeader
 import com.example.sabu.ui.theme.SABUTheme
 import kotlinx.coroutines.launch
 
-/** Layar Masuk (mockup 1A default, 1B error validasi, 1D loading). */
 @Composable
 fun LoginRoute(
     onLoginSuccess: (User) -> Unit,

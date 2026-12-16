@@ -10,12 +10,6 @@ import com.example.sabu.data.model.toBook
 import com.example.sabu.data.remote.SabuApiService
 import com.example.sabu.data.remote.safeApiCall
 
-/**
- * Pustaka dari API SABU v1 (`GET /ebooks`). Aktif bila `USE_DUMMY_LIBRARY = false`.
- *
- * Kategori belum ada di server, jadi disimpan di HP lewat [LocalCategoryStore]
- * dan dipasangkan ke buku berdasarkan ID ebook.
- */
 class RemoteLibraryRepository(
     private val api: SabuApiService,
     private val categoryStore: LocalCategoryStore,
@@ -30,7 +24,6 @@ class RemoteLibraryRepository(
             is ApiResult.Success -> result.data
             is ApiResult.Failure -> return result
         }
-        // Daftar lengkap (tanpa pencarian) = sumber kebenaran: buang kategori untuk buku yang sudah dihapus.
         if (q == null) categoryStore.retainBooks(ebooks.map { it.id }.toSet())
 
         val assignments = categoryStore.assignments()
@@ -45,7 +38,6 @@ class RemoteLibraryRepository(
             ?: nameError("Kategori “$trimmed” sudah ada")
     }
 
-    /** Ambil semua halaman `GET /ebooks` (100 per halaman, paling banyak [MAX_PAGES] halaman). */
     private suspend fun fetchAllEbooks(query: String?): ApiResult<List<EbookDto>> {
         val all = mutableListOf<EbookDto>()
         var page = 1
@@ -72,7 +64,6 @@ class RemoteLibraryRepository(
     }
 }
 
-/** Mengambil isi `data` dari respons `{"data": ...}` (dipakai rancangan endpoint Jelajah). */
 fun <T> ApiResult<DataResponse<T>>.unwrapData(): ApiResult<T> = when (this) {
     is ApiResult.Success -> ApiResult.Success(data.data)
     is ApiResult.Failure -> this

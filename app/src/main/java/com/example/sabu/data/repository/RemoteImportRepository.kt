@@ -16,10 +16,6 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
-/**
- * Mengunggah file ke `POST /api/v1/ebooks` (multipart: `file`, `judul`, `penulis`) dengan progres per byte.
- * Kategori pilihan user disimpan di HP ([LocalCategoryStore]) setelah unggahan berhasil.
- */
 class RemoteImportRepository(
     private val api: SabuApiService,
     private val resolver: ContentResolver,
@@ -55,17 +51,12 @@ class RemoteImportRepository(
                 val categoryIds = categoryStore.setCategories(result.data.id, request.categoryIds)
                 ApiResult.Success(result.data.toBook(categoryIds))
             }
-            // Pesan validasi file ("Ukuran berkas…", "Berkas e-book wajib…") lebih jelas dari "Validasi gagal."
             is ApiResult.HttpError -> result.copy(message = uploadErrorMessage(result))
             is ApiResult.NetworkError -> result
         }
     }
 }
 
-/**
- * Pesan gagal unggah yang dimengerti user. "The file failed to upload." = PHP membuang file karena
- * melebihi `upload_max_filesize` / `post_max_size` di php.ini (sebelum aturan Laravel sempat jalan).
- */
 internal fun uploadErrorMessage(error: ApiResult.HttpError): String {
     val fileError = error.fieldErrors["file"]
     return when {

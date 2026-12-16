@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-/** Ikon garis kecil yang dipakai di mockup (tanpa perlu library material-icons-extended). */
 object SabuIcons {
 
     private fun strokeIcon(name: String, filled: Boolean = false, block: PathBuilder.() -> Unit): ImageVector =
@@ -31,11 +30,9 @@ object SabuIcons {
         curveTo(14f, 17.5f, 17f, 17.5f, 20f, 19f); close()
     }
 
-    /** Tab Pustaka (aktif = terisi). */
     val Library: ImageVector by lazy { strokeIcon("library", filled = true, block = openBook) }
     val LibraryOutline: ImageVector by lazy { strokeIcon("library_outline", block = openBook) }
 
-    /** Tab Jelajah (kompas). */
     val Explore: ImageVector by lazy {
         strokeIcon("explore") {
             moveTo(21f, 12f)
@@ -60,7 +57,6 @@ object SabuIcons {
         strokeIcon("close") { moveTo(6f, 6f); lineTo(18f, 18f); moveTo(18f, 6f); lineTo(6f, 18f) }
     }
 
-    /** Dokumen dengan panah ke atas (Impor buku). */
     val Import: ImageVector by lazy {
         strokeIcon("import") {
             moveTo(14f, 3f); horizontalLineTo(7f); arcTo(2f, 2f, 0f, false, false, 5f, 5f)
@@ -88,7 +84,6 @@ object SabuIcons {
         strokeIcon("plus") { moveTo(12f, 5f); lineTo(12f, 19f); moveTo(5f, 12f); lineTo(19f, 12f) }
     }
 
-    /** Jam: status "Menunggu" di progres impor. */
     val Clock: ImageVector by lazy {
         strokeIcon("clock") {
             moveTo(21f, 12f)
@@ -109,17 +104,14 @@ object SabuIcons {
         arcTo(2f, 2f, 0f, false, true, 19f, 20f); horizontalLineTo(5f); arcTo(2f, 2f, 0f, false, true, 3f, 18f); close()
     }
 
-    /** "Tambahkan ke kategori" (mockup 3B). */
     val FolderPlus: ImageVector by lazy {
         strokeIcon("folder_plus") { folder(); moveTo(12f, 10.5f); verticalLineTo(16.5f); moveTo(9f, 13.5f); horizontalLineTo(15f) }
     }
 
-    /** Buku sudah ada di Pustaka. */
     val FolderCheck: ImageVector by lazy {
         strokeIcon("folder_check") { folder(); moveTo(9f, 13.5f); lineTo(11.2f, 15.7f); lineTo(15f, 11.5f) }
     }
 
-    /** Offline (mockup 3G). */
     val WifiOff: ImageVector by lazy {
         strokeIcon("wifi_off") {
             moveTo(2f, 8.5f); arcTo(15f, 15f, 0f, false, true, 22f, 8.5f)
@@ -143,7 +135,6 @@ object SabuIcons {
 
     val Error: ImageVector by lazy {
         strokeIcon("error") {
-            // lingkaran r=9
             moveTo(21f, 12f)
             arcTo(9f, 9f, 0f, true, true, 3f, 12f)
             arcTo(9f, 9f, 0f, true, true, 21f, 12f)

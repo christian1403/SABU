@@ -10,13 +10,12 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
-/** Pembuat Retrofit untuk API Laravel. Base URL diatur lewat `API_BASE_URL` di app/build.gradle.kts. */
 object ApiClient {
 
     val json = Json {
-        ignoreUnknownKeys = true // Laravel sering mengirim field tambahan (created_at, dst.)
-        explicitNulls = false    // field null tidak dikirim (mis. fcm_token sebelum Firebase dipasang)
-        encodeDefaults = true    // nilai default tetap dikirim (mis. platform = "android")
+        ignoreUnknownKeys = true
+        explicitNulls = false
+        encodeDefaults = true
         coerceInputValues = true
     }
 
@@ -24,7 +23,6 @@ object ApiClient {
         val okHttp = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 val builder = chain.request().newBuilder()
-                    // Tanpa header ini Laravel bisa membalas redirect HTML, bukan JSON.
                     .header("Accept", "application/json")
                 session.token?.let { builder.header("Authorization", "Bearer $it") }
                 chain.proceed(builder.build())

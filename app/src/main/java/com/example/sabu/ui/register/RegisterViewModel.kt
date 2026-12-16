@@ -96,7 +96,6 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
                     val fe = result.fieldErrors
                     it.copy(
                         isLoading = false,
-                        // Nama field mengikuti aturan validasi Laravel (name, username, email, password, password_confirmation).
                         nameError = fe["name"],
                         usernameError = fe["username"],
                         emailError = fe["email"],
@@ -112,7 +111,6 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
         }
     }
 
-    /** Dipanggil setelah UI pindah ke beranda, supaya event sukses tidak terpicu dua kali. */
     fun onRegisterHandled() = _uiState.update { RegisterUiState() }
 
     companion object {

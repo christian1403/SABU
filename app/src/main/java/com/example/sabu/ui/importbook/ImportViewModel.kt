@@ -22,17 +22,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Langkah alur impor, sesuai mockup baris 4. */
 sealed interface ImportStep {
     data object Hidden : ImportStep
 
-    /** 4A: penjelasan format + tombol "Pilih file". */
     data object Intro : ImportStep
 
-    /** 4F: ada file yang formatnya tidak didukung. */
     data class Unsupported(val unsupported: List<PickedFile>, val supported: List<PickedFile>) : ImportStep
 
-    /** 4C: periksa & edit detail (hanya bila satu file). */
     data class Review(
         val file: PickedFile,
         val title: String,
@@ -41,7 +37,6 @@ sealed interface ImportStep {
         val titleError: String? = null,
     ) : ImportStep
 
-    /** 4D: progres impor satu/beberapa file. */
     data class Progress(val items: List<ImportItem>) : ImportStep {
         val total: Int get() = items.size
         val finishedCount: Int get() = items.count { it.status.isFinal }
@@ -49,7 +44,6 @@ sealed interface ImportStep {
             get() = if (items.isEmpty()) 0f else
                 items.sumOf { (if (it.status.isFinal) 1f else it.progress).toDouble() }.toFloat() / items.size
 
-        /** Nomor file yang sedang diproses (1-based), untuk judul "Mengimpor 2 dari 5". */
         val currentNumber: Int get() = (items.indexOfFirst { !it.status.isFinal }.takeIf { it >= 0 } ?: (items.size - 1)) + 1
     }
 }
@@ -65,7 +59,6 @@ data class ImportItem(
     val error: String? = null,
 )
 
-/** Ringkasan setelah impor selesai (dipakai snackbar 4E/4F dan dialog "Lihat detail"). */
 data class ImportSummary(
     val added: List<Book>,
     val skipped: List<PickedFile>,
@@ -85,15 +78,14 @@ data class ImportUiState(
     val step: ImportStep = ImportStep.Hidden,
     val categories: List<Category> = emptyList(),
     val newCategoryDialog: NewCategoryDialogState? = null,
-    /** Event satu kali: ringkasan baru, ditampilkan sebagai snackbar lalu di-[ImportViewModel.consumeResult]. */
     val result: ImportSummary? = null,
-    /** Ringkasan terakhir yang sedang dibuka di dialog "Lihat detail". */
     val detailSummary: ImportSummary? = null,
 )
 
 class ImportViewModel(
     private val importRepository: ImportRepository,
     private val libraryRepository: LibraryRepository,
+    private val notifier: ImportNotifier = ImportNotifier.None,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ImportUiState())
@@ -105,24 +97,19 @@ class ImportViewModel(
     private val failed = mutableListOf<Pair<PickedFile, String>>()
     private var lastSummary: ImportSummary? = null
 
-    // ---------- 4A ----------
-
     fun start() {
         if (_uiState.value.step is ImportStep.Progress) return
         skippedFiles = emptyList()
         _uiState.update { it.copy(step = ImportStep.Intro) }
     }
 
-    /** Tutup sheet/dialog. Diabaikan saat impor sedang berjalan (pakai "Batalkan sisanya"). */
     fun dismiss() {
         if (_uiState.value.step is ImportStep.Progress) return
         _uiState.update { it.copy(step = ImportStep.Hidden, newCategoryDialog = null) }
     }
 
-    // ---------- 4B: hasil pemilih file ----------
-
     fun onFilesPicked(files: List<PickedFile>) {
-        if (files.isEmpty()) return // user menutup pemilih file tanpa memilih → tetap di langkah sekarang
+        if (files.isEmpty()) return
         val (supported, unsupported) = files.partition { it.isSupported }
         if (unsupported.isNotEmpty()) {
             _uiState.update { it.copy(step = ImportStep.Unsupported(unsupported, supported)) }
@@ -132,7 +119,6 @@ class ImportViewModel(
         }
     }
 
-    /** 4F: lanjutkan dengan file yang didukung saja, sisanya dilewati. */
     fun skipUnsupported() {
         val step = _uiState.value.step as? ImportStep.Unsupported ?: return
         skippedFiles = step.unsupported
@@ -149,12 +135,9 @@ class ImportViewModel(
             _uiState.update { it.copy(step = ImportStep.Review(file = file, title = titleFromFileName(file.name))) }
             loadCategories()
         } else {
-            // Beberapa file sekaligus: langsung impor, judul diambil dari nama file (mockup 4D).
             startImport(files.map { ImportRequest(it, titleFromFileName(it.name), author = null) })
         }
     }
-
-    // ---------- 4C ----------
 
     private fun loadCategories() {
         viewModelScope.launch {
@@ -192,8 +175,6 @@ class ImportViewModel(
     private fun updateReview(transform: (ImportStep.Review) -> ImportStep.Review) =
         _uiState.update { s -> (s.step as? ImportStep.Review)?.let { s.copy(step = transform(it)) } ?: s }
 
-    // ---------- Kategori baru (dari 4C) ----------
-
     fun openNewCategory() = _uiState.update { it.copy(newCategoryDialog = NewCategoryDialogState()) }
 
     fun closeNewCategory() = _uiState.update { it.copy(newCategoryDialog = null) }
@@ -226,8 +207,6 @@ class ImportViewModel(
         }
     }
 
-    // ---------- 4D ----------
-
     private fun startImport(requests: List<ImportRequest>) {
         added.clear()
         failed.clear()
@@ -250,12 +229,11 @@ class ImportViewModel(
                     }
                 }
             }
-            delay(FINISHED_PAUSE_MS) // biarkan user melihat semua "Selesai" sebentar
+            delay(FINISHED_PAUSE_MS)
             finish()
         }
     }
 
-    /** Tombol "Batalkan sisanya": hentikan file yang sedang diproses dan yang masih menunggu. */
     fun cancelRemaining() {
         if (_uiState.value.step !is ImportStep.Progress) return
         importJob?.cancel()
@@ -282,9 +260,8 @@ class ImportViewModel(
         lastSummary = summary
         skippedFiles = emptyList()
         _uiState.update { it.copy(step = ImportStep.Hidden, result = summary) }
+        notifier.onImportFinished(summary)
     }
-
-    // ---------- 4E / 4F: hasil ----------
 
     fun consumeResult() = _uiState.update { it.copy(result = null) }
 
@@ -298,7 +275,7 @@ class ImportViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as SabuApplication).container
-                ImportViewModel(container.importRepository, container.libraryRepository)
+                ImportViewModel(container.importRepository, container.libraryRepository, container.importNotifier)
             }
         }
     }
