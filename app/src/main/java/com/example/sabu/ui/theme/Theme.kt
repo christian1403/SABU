@@ -39,10 +39,6 @@ private val DarkColorScheme = darkColorScheme(
     surface = SabuPaperDark,
 )
 
-/**
- * Tema SABU. Warna dinamis (Material You) sengaja dimatikan supaya
- * tampilan selalu sesuai identitas warna di mockup.
- */
 @Composable
 fun SABUTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

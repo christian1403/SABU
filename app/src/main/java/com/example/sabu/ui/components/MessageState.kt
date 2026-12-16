@@ -26,10 +26,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.sabu.ui.theme.SabuSkeleton
 
-/**
- * Tampilan kosong / error di tengah layar: ikon dalam lingkaran, judul, penjelasan, dan tombol.
- * [muted] = lingkaran abu-abu (3F tanpa hasil, 3G offline); selain itu teal (2C kategori kosong).
- */
 @Composable
 fun MessageState(
     icon: ImageVector,

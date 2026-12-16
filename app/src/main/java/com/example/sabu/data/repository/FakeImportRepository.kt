@@ -4,14 +4,6 @@ import com.example.sabu.data.ApiResult
 import com.example.sabu.data.model.Book
 import com.example.sabu.data.model.ImportRequest
 
-/**
- * Impor dummy: progres disimulasikan (makin besar file makin lama), lalu buku
- * ditambahkan ke [FakeLibraryRepository] sehingga langsung muncul di Pustaka.
- * Isi file tidak dibaca.
- *
- * Trik untuk mencoba kondisi gagal: file yang namanya mengandung "rusak"
- * akan gagal di tengah jalan.
- */
 class FakeImportRepository(
     private val library: FakeLibraryRepository,
     private val minDurationMs: Long = 900,

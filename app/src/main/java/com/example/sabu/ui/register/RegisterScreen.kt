@@ -37,7 +37,6 @@ import com.example.sabu.ui.auth.ErrorBanner
 import com.example.sabu.ui.components.SabuCompactHeader
 import com.example.sabu.ui.theme.SABUTheme
 
-/** Layar Daftar (mockup 1C). */
 @Composable
 fun RegisterRoute(
     onRegisterSuccess: (User) -> Unit,
@@ -53,7 +52,6 @@ fun RegisterRoute(
         }
     }
 
-    // Tombol kembali Android → ke layar Masuk.
     BackHandler(enabled = !state.isLoading, onBack = onGoToLogin)
 
     RegisterScreen(

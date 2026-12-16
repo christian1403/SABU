@@ -23,7 +23,6 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
-/** Notifikasi "impor selesai": isi teks + kapan ViewModel memanggil notifier. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ImportNotificationTest {
 

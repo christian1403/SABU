@@ -24,14 +24,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
-/** Pustaka & Impor dengan API SABU v1 (`/ebooks`) + kategori yang disimpan di HP. */
 class LibraryApiTest {
-
-    // ---------- Parsing respons server ----------
 
     @Test
     fun ebookList_parsesAndMapsToBook() {
-        // Disalin dari `GET /api/v1/ebooks?per_page=1` server lokal.
         val body = """
             {"success":true,"message":"Daftar e-book berhasil diambil.","data":[{"id":5,"owner_id":1,
             "judul":"Hikayat Abdullah","penulis":"Abdullah Munsyi","tahun":1849,"deskripsi":"Catatan.",
@@ -68,8 +64,6 @@ class LibraryApiTest {
         assertEquals(badFormat.message, uploadErrorMessage(badFormat))
     }
 
-    // ---------- Kategori di HP ----------
-
     private var currentUser: Long? = 1
     private val store = LocalCategoryStore(InMemoryKeyValueStore(), userId = { currentUser })
 
@@ -77,13 +71,13 @@ class LibraryApiTest {
     fun categoryStore_createRejectsDuplicates_andCountsBooks() = runBlocking {
         val novel = store.create("Novel")!!
         assertNull(store.create("novel"))
-        store.setCategories(bookId = 5, categoryIds = listOf(novel.id, 999))   // 999 tidak dikenal → dibuang
+        store.setCategories(bookId = 5, categoryIds = listOf(novel.id, 999))
         store.setCategories(bookId = 4, categoryIds = listOf(novel.id))
 
         assertEquals(listOf(novel.id), store.assignments()[5])
         assertEquals(2, store.categories().single().booksCount)
 
-        store.retainBooks(setOf(4))   // buku 5 dihapus di server
+        store.retainBooks(setOf(4))
         assertEquals(1, store.categories().single().booksCount)
     }
 
@@ -96,9 +90,6 @@ class LibraryApiTest {
         assertNull(store.create("Tanpa login"))
     }
 
-    // ---------- Langsung ke server lokal (SABU_LIVE_API=1) ----------
-
-    /** Login `cpz`, unggah PDF kecil, cek muncul di Pustaka dengan kategori, lalu hapus lagi dan logout. */
     @Test
     fun live_uploadThenListWithCategory_thenCleanUp() = runBlocking {
         assumeTrue(System.getenv("SABU_LIVE_API") == "1")
@@ -126,7 +117,7 @@ class LibraryApiTest {
             liveStore.setCategories(id, listOf(category.id))
             val inCategory = (library.getBooks(categoryId = category.id) as ApiResult.Success).data
             assertEquals(listOf("Uji Otomatis SABU"), inCategory.map { it.title })
-            assertNull(inCategory.single().author)   // server: "Penulis belum diketahui"
+            assertNull(inCategory.single().author)
 
             val searched = (library.getBooks(query = "uji otomatis") as ApiResult.Success).data
             assertTrue(searched.any { it.id == id })
@@ -137,7 +128,6 @@ class LibraryApiTest {
     }
 
     private companion object {
-        /** PDF terkecil yang lolos pengecekan tanda tangan `%PDF-` di server. */
         const val MINIMAL_PDF = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n" +
             "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n" +
             "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n" +

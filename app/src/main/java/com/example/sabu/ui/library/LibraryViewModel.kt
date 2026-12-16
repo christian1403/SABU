@@ -20,13 +20,11 @@ import kotlinx.coroutines.launch
 
 data class LibraryUiState(
     val categories: List<Category> = emptyList(),
-    /** Null = chip "Semua". */
     val selectedCategoryId: Long? = null,
     val query: String = "",
     val books: List<Book> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null,
-    /** Buku yang baru diimpor, ditandai "Baru" di grid (mockup 4E). */
     val newBookIds: Set<Long> = emptySet(),
 ) {
     val selectedCategory: Category? get() = categories.firstOrNull { it.id == selectedCategoryId }
@@ -43,16 +41,13 @@ class LibraryViewModel(private val repository: LibraryRepository) : ViewModel() 
         refresh()
     }
 
-    /** Muat ulang kategori dan buku (dipakai saat pertama buka & tombol "Coba lagi"). */
     fun refresh() {
         viewModelScope.launch {
             when (val result = repository.getCategories()) {
                 is ApiResult.Success -> _uiState.update { s ->
-                    // Bila kategori yang dipilih sudah tidak ada, kembali ke "Semua".
                     val stillExists = result.data.any { it.id == s.selectedCategoryId }
                     s.copy(categories = result.data, selectedCategoryId = s.selectedCategoryId.takeIf { stillExists })
                 }
-                // Gagal memuat kategori tidak fatal: chip "Semua" tetap ada, error ditampilkan oleh loadBooks.
                 is ApiResult.Failure -> Unit
             }
         }
@@ -65,7 +60,6 @@ class LibraryViewModel(private val repository: LibraryRepository) : ViewModel() 
         loadBooks()
     }
 
-    /** Dipanggil setelah impor selesai: muat ulang dan tandai buku baru. */
     fun onBooksImported(bookIds: Set<Long>) {
         _uiState.update { it.copy(newBookIds = bookIds) }
         refresh()
@@ -73,7 +67,6 @@ class LibraryViewModel(private val repository: LibraryRepository) : ViewModel() 
 
     fun onQueryChange(query: String) {
         _uiState.update { it.copy(query = query, newBookIds = emptySet()) }
-        // Tunggu user berhenti mengetik sebentar supaya tidak memanggil API di setiap huruf.
         loadBooks(debounceMs = SEARCH_DEBOUNCE_MS)
     }
 

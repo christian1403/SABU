@@ -6,15 +6,6 @@ import com.example.sabu.data.model.ExploreSection
 import com.example.sabu.data.model.ExternalBook
 import kotlinx.coroutines.delay
 
-/**
- * Jelajah dummy. Katalog berisi karya sastra Indonesia/Melayu lama, isinya sama dengan mockup 3A–3C.
- * Status "sudah di Pustaka" diambil dari [FakeLibraryRepository] lewat `externalId`, dan menambahkan
- * buku ke kategori langsung mengubah dummy Pustaka.
- *
- * Kata kunci khusus untuk mencoba tampilan:
- * - mengandung "offline" → gagal koneksi (mockup 3G)
- * - mengandung "error"   → server error
- */
 class FakeExploreRepository(
     private val library: FakeLibraryRepository,
     private val networkDelayMs: Long = 900,
@@ -88,7 +79,6 @@ class FakeExploreRepository(
         if ("error" in q) {
             return ApiResult.HttpError(500, "Server sumber eksternal sedang bermasalah. Coba lagi nanti.")
         }
-        // Semua kata harus cocok di judul atau penulis, jadi "hikayat kancil 3" tidak menemukan apa-apa (mockup 3F).
         val words = q.split(Regex("\\s+")).filter { it.isNotEmpty() }
         val owned = library.booksByExternalId()
         val results = catalog.values.filter { book ->

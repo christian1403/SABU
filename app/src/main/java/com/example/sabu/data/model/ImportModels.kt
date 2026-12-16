@@ -2,16 +2,13 @@ package com.example.sabu.data.model
 
 import java.util.Locale
 
-/** Format ebook yang bisa dibuka SABU (mockup 4A). */
 enum class BookFormat(val label: String, val extension: String, val mimeType: String) {
     EPUB("EPUB", "epub", "application/epub+zip"),
     PDF("PDF", "pdf", "application/pdf");
 
-    /** Nilai field `format` di API. */
     val apiValue: String get() = extension
 
     companion object {
-        /** Deteksi dari ekstensi nama file, lalu dari MIME type. Null = tidak didukung. */
         fun detect(fileName: String, mimeType: String?): BookFormat? {
             val ext = fileName.substringAfterLast('.', "").lowercase()
             return entries.firstOrNull { it.extension == ext }
@@ -22,10 +19,6 @@ enum class BookFormat(val label: String, val extension: String, val mimeType: St
     }
 }
 
-/**
- * File yang dipilih user dari penyimpanan.
- * @param uri `content://...` dari pemilih file Android; null untuk file contoh di mode dummy.
- */
 data class PickedFile(
     val uri: String?,
     val name: String,
@@ -36,7 +29,6 @@ data class PickedFile(
     val isSupported: Boolean get() = format != null
 }
 
-/** Data yang dikirim saat menambahkan buku ke Pustaka. */
 data class ImportRequest(
     val file: PickedFile,
     val title: String,
@@ -44,7 +36,6 @@ data class ImportRequest(
     val categoryIds: List<Long> = emptyList(),
 )
 
-/** "catatan-kuliah.epub" → "Catatan Kuliah". Dipakai sebagai judul awal sebelum diedit user. */
 fun titleFromFileName(fileName: String): String {
     val base = fileName.substringBeforeLast('.', fileName)
     val words = base.replace(Regex("[-_.]+"), " ").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -52,7 +43,6 @@ fun titleFromFileName(fileName: String): String {
     return words.joinToString(" ") { w -> w.replaceFirstChar { it.titlecase(Locale.ROOT) } }
 }
 
-/** Ukuran file ala Indonesia: "820 KB", "2,4 MB". */
 fun formatFileSize(bytes: Long?): String? {
     if (bytes == null || bytes < 0) return null
     return when {

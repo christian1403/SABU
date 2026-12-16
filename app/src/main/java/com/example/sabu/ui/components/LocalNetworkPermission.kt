@@ -27,14 +27,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.sabu.data.remote.LocalNetworkAccess
 import com.example.sabu.ui.theme.SABUTheme
 
-/**
- * Meminta izin jaringan lokal (Android 17+) dengan dialog penjelasan lebih dulu:
- * 1. Dialog SABU: kenapa izin ini perlu → "Izinkan" / "Nanti"
- * 2. "Izinkan" → dialog izin sistem Android
- * 3. Ditolak permanen → tombol "Buka Setelan"
- *
- * Tidak tampil sama sekali bila alamat API bukan jaringan lokal atau Android < 17.
- */
 @Composable
 fun LocalNetworkPermissionGate() {
     if (!LocalNetworkAccess.isRequired()) return
@@ -45,7 +37,6 @@ fun LocalNetworkPermissionGate() {
     var dismissed by rememberSaveable { mutableStateOf(false) }
     var permanentlyDenied by rememberSaveable { mutableStateOf(false) }
 
-    // Cek ulang setiap kembali ke app (mis. setelah mengubah izin di Setelan).
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         granted = LocalNetworkAccess.isGranted(context)
     }
@@ -53,7 +44,6 @@ fun LocalNetworkPermissionGate() {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
         granted = isGranted
         if (!isGranted) {
-            // Tanpa rationale setelah ditolak = "Jangan tanya lagi"; sistem tidak akan menampilkan dialog lagi.
             permanentlyDenied = activity?.shouldShowRequestPermissionRationale(LocalNetworkAccess.PERMISSION) == false
             dismissed = !permanentlyDenied
         }

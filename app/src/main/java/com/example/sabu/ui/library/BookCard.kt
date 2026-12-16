@@ -39,15 +39,9 @@ val BookSource.label: String
         BookSource.EXTERNAL -> "Eksternal"
     }
 
-/** Warna sampul dari "#RRGGBB"; teal SABU bila kosong atau tidak valid. */
 fun Book.coverColorOrDefault(): Color =
     coverColor?.let { runCatching { Color(it.toColorInt()) }.getOrNull() } ?: SabuTeal
 
-/**
- * Kartu buku di grid Pustaka (mockup 2A): sampul berwarna 166dp dengan label sumber
- * dan judul serif, lalu judul (maks 2 baris) & penulis di bawahnya.
- * TODO: tampilkan gambar [Book.coverUrl] (mis. dengan Coil) bila tersedia.
- */
 @Composable
 fun BookCard(book: Book, onClick: () -> Unit, modifier: Modifier = Modifier, isNew: Boolean = false) {
     val author = book.author ?: UNKNOWN_AUTHOR
@@ -57,7 +51,6 @@ fun BookCard(book: Book, onClick: () -> Unit, modifier: Modifier = Modifier, isN
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        // Buku baru diimpor diberi bingkai teal (mockup 4E).
         border = if (isNew) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
         modifier = modifier.semantics(mergeDescendants = true) {
             contentDescription = buildString {

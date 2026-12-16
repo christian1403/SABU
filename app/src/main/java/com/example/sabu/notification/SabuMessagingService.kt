@@ -5,12 +5,6 @@ import com.example.sabu.SabuApplication
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
-/**
- * Penerima push FCM.
- * - App di background + pesan punya `notification`: Android menampilkannya sendiri (channel "general",
- *   lihat meta-data di AndroidManifest); fungsi di bawah tidak dipanggil.
- * - App terbuka, atau pesan hanya berisi `data`: [onMessageReceived] dipanggil dan notifikasi dibuat di sini.
- */
 class SabuMessagingService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {

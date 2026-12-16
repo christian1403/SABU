@@ -36,11 +36,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.sabu.ui.components.SabuIcons
 
-/** Komponen bersama layar Masuk (1A/1B/1D) dan Daftar (1C). */
-
 enum class AuthMode { Login, Register }
 
-/** Segmen "Masuk | Daftar" di atas form. */
 @Composable
 fun AuthModeSwitcher(selected: AuthMode, onSelect: (AuthMode) -> Unit, enabled: Boolean = true) {
     val modes = listOf(AuthMode.Login to "Masuk", AuthMode.Register to "Daftar")
@@ -56,7 +53,6 @@ fun AuthModeSwitcher(selected: AuthMode, onSelect: (AuthMode) -> Unit, enabled: 
     }
 }
 
-/** Kotak merah di atas form (kredensial salah, gagal koneksi, dsb.). */
 @Composable
 fun ErrorBanner(message: String) {
     Row(
@@ -89,7 +85,6 @@ private fun FieldError(message: String) {
     }
 }
 
-/** Field teks bergaya mockup. [helper] tampil di bawah field bila tidak ada [error]. */
 @Composable
 fun AuthTextField(
     value: String,
@@ -141,7 +136,6 @@ fun AuthTextField(
     )
 }
 
-/** Tombol utama penuh lebar; saat [loading] menampilkan spinner + "Memproses…" (mockup 1D). */
 @Composable
 fun AuthSubmitButton(text: String, loading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Button(
@@ -163,7 +157,6 @@ fun AuthSubmitButton(text: String, loading: Boolean, onClick: () -> Unit, modifi
     }
 }
 
-/** Baris bawah: "Belum punya akun? Daftar" / "Sudah punya akun? Masuk". */
 @Composable
 fun AuthFooter(question: String, action: String, onAction: () -> Unit, enabled: Boolean = true) {
     Row(

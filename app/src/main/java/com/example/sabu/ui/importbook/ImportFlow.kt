@@ -82,16 +82,11 @@ import com.example.sabu.ui.theme.SabuTrack
 
 private const val SUPPORTED_FORMATS_NOTE = "SABU saat ini membuka file EPUB dan PDF."
 
-/**
- * Semua UI alur impor (mockup 4A–4F): bottom sheet, pemilih file sistem, dan dialog.
- * Dipasang sekali di [com.example.sabu.ui.main.MainScreen]; dibuka dengan [ImportViewModel.start].
- */
 @Composable
 fun ImportFlowHost(viewModel: ImportViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // 4B: pemilih file bawaan Android. Semua tipe ditampilkan; format dicek setelah dipilih (4F).
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         viewModel.onFilesPicked(uris.map { readPickedFile(context, it) })
     }
@@ -102,7 +97,6 @@ fun ImportFlowHost(viewModel: ImportViewModel) {
             viewModel.onFilesPicked(emptyList())
         }
     }
-    // Android 13+: minta izin notifikasi saat pertama kali mulai impor, supaya "impor selesai" bisa dikabarkan.
     val requestNotificationPermission = rememberNotificationPermissionRequest()
 
     ImportSheet(
@@ -159,7 +153,6 @@ private fun ImportSheet(
 ) {
     if (step !is ImportStep.Intro && step !is ImportStep.Review && step !is ImportStep.Progress) return
 
-    // Saat impor berjalan, sheet tidak boleh ditutup dengan geser/kembali (pakai "Batalkan sisanya").
     val inProgress by rememberUpdatedState(step is ImportStep.Progress)
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true,
@@ -189,8 +182,6 @@ private fun ImportSheet(
         }
     }
 }
-
-// ---------- 4A ----------
 
 @Composable
 private fun SheetTitle(text: String) {
@@ -292,8 +283,6 @@ private fun FormatRow(format: BookFormat, title: String, description: String) {
     }
 }
 
-// ---------- 4C ----------
-
 private val COVER_COLORS = listOf(0xFF47473F, 0xFF2F4B3A, 0xFF1E5A6B, 0xFF6B3A0A, 0xFF004E5D).map { Color(it) }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -386,8 +375,6 @@ private fun ReviewContent(
     }
 }
 
-// ---------- 4D ----------
-
 @Composable
 private fun ProgressContent(step: ImportStep.Progress, onCancelRemaining: () -> Unit) {
     val percent = (step.overallProgress * 100).toInt()
@@ -472,8 +459,6 @@ private fun ImportItemRow(item: ImportItem) {
     }
 }
 
-// ---------- 4F ----------
-
 @Composable
 private fun UnsupportedFormatDialog(
     step: ImportStep.Unsupported,
@@ -506,8 +491,6 @@ private fun UnsupportedFormatDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     )
 }
-
-// ---------- Kategori baru ----------
 
 @Composable
 private fun NewCategoryDialog(
@@ -546,8 +529,6 @@ private fun NewCategoryDialog(
     )
 }
 
-// ---------- "Lihat detail" ----------
-
 @Composable
 private fun ImportSummaryDialog(summary: ImportSummary, onDismiss: () -> Unit) {
     AlertDialog(
@@ -577,8 +558,6 @@ private fun SummarySection(title: String, lines: List<String>) {
         lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
     }
 }
-
-// ---------- Preview (isi sheet tanpa ModalBottomSheet) ----------
 
 @Composable
 private fun PreviewSheet(content: @Composable () -> Unit) = SABUTheme(darkTheme = false) {

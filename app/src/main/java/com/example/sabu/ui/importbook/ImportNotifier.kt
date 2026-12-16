@@ -1,6 +1,5 @@
 package com.example.sabu.ui.importbook
 
-/** Memberi kabar saat impor selesai (di app: notifikasi Android). Interface supaya ViewModel bisa diuji tanpa Android. */
 fun interface ImportNotifier {
     fun onImportFinished(summary: ImportSummary)
 
@@ -11,10 +10,6 @@ fun interface ImportNotifier {
 
 data class ImportNotificationText(val title: String, val body: String)
 
-/**
- * Isi notifikasi hasil impor, selaras dengan snackbar di MainScreen.
- * Null bila tidak perlu notifikasi: semua file dibatalkan atau dilewati oleh user sendiri.
- */
 fun importNotificationText(summary: ImportSummary): ImportNotificationText? {
     val added = summary.added
     val notAdded = summary.notAddedCount

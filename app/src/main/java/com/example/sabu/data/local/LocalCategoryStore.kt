@@ -7,7 +7,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Penyimpanan teks sederhana; dipisah supaya [LocalCategoryStore] bisa dites tanpa Android. */
 interface KeyValueStore {
     fun get(key: String): String?
     fun put(key: String, value: String)
@@ -29,15 +28,6 @@ class InMemoryKeyValueStore : KeyValueStore {
     }
 }
 
-/**
- * Kategori Pustaka yang disimpan **di HP**, terpisah per akun.
- *
- * API SABU v1 belum punya endpoint kategori, jadi daftar kategori dan pasangan
- * "buku (ID ebook di server) → kategori" disimpan lokal. Kategori tidak ikut pindah ke HP lain.
- * Bila nanti backend punya `/categories`, cukup ganti pemakaian kelas ini di repository.
- *
- * @param userId ID user yang sedang login; null = belum login (operasi diabaikan).
- */
 class LocalCategoryStore(
     private val storage: KeyValueStore,
     private val userId: () -> Long?,
@@ -49,7 +39,6 @@ class LocalCategoryStore(
     private data class Snapshot(
         val nextId: Long = 1,
         val categories: List<StoredCategory> = emptyList(),
-        /** bookId (string, karena kunci JSON) → daftar categoryId. */
         val assignments: Map<String, List<Long>> = emptyMap(),
     )
 
@@ -64,14 +53,12 @@ class LocalCategoryStore(
     private fun save(key: String, snapshot: Snapshot) =
         storage.put(key, json.encodeToString(Snapshot.serializer(), snapshot))
 
-    /** Kategori urut sesuai urutan dibuat, beserta jumlah bukunya. */
     suspend fun categories(): List<Category> = mutex.withLock {
         val key = key() ?: return emptyList()
         val s = load(key)
         s.categories.map { c -> Category(c.id, c.name, booksCount = s.assignments.values.count { c.id in it }) }
     }
 
-    /** Membuat kategori. Null bila nama sudah dipakai (tidak peka huruf besar/kecil). */
     suspend fun create(name: String): Category? = mutex.withLock {
         val key = key() ?: return null
         val s = load(key)
@@ -82,13 +69,11 @@ class LocalCategoryStore(
         Category(created.id, created.name, 0)
     }
 
-    /** bookId → categoryIds untuk semua buku yang punya kategori. */
     suspend fun assignments(): Map<Long, List<Long>> = mutex.withLock {
         val key = key() ?: return emptyMap()
         load(key).assignments.mapKeys { it.key.toLong() }
     }
 
-    /** Mengganti kategori satu buku. ID kategori yang tidak dikenal diabaikan. */
     suspend fun setCategories(bookId: Long, categoryIds: List<Long>): List<Long> = mutex.withLock {
         val key = key() ?: return emptyList()
         val s = load(key)
@@ -99,7 +84,6 @@ class LocalCategoryStore(
         valid
     }
 
-    /** Membuang pasangan untuk buku yang sudah tidak ada di server (mis. dihapus). */
     suspend fun retainBooks(existingBookIds: Set<Long>) = mutex.withLock {
         val key = key() ?: return
         val s = load(key)
