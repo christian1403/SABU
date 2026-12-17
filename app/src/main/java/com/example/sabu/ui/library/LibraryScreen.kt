@@ -89,10 +89,21 @@ fun LibraryRoute(
         onSelectCategory = viewModel::selectCategory,
         onRetry = viewModel::refresh,
         onBookClick = onBookClick,
+        onDeleteBook = viewModel::requestDelete,
         onImportClick = onImportClick,
         onLogout = onLogout,
         modifier = modifier,
     )
+
+    state.pendingDelete?.let { book ->
+        DeleteBookDialog(
+            book = book,
+            isDeleting = state.isDeleting,
+            error = state.deleteError,
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+        )
+    }
 }
 
 @Composable
@@ -107,6 +118,7 @@ fun LibraryScreen(
     onImportClick: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    onDeleteBook: (Book) -> Unit = {},
 ) {
     val hasBooks = state.books.isNotEmpty()
     val selectedCategory = state.selectedCategory
@@ -186,7 +198,7 @@ fun LibraryScreen(
                         primaryAction = "Impor buku" to onImportClick,
                     )
                     else -> {
-                        BookGrid(books = state.books, newBookIds = state.newBookIds, onBookClick = onBookClick)
+                        BookGrid(books = state.books, newBookIds = state.newBookIds, onBookClick = onBookClick, onDeleteBook = onDeleteBook)
                         if (state.isLoading) {
                             LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
                         }
@@ -272,7 +284,12 @@ private fun CategoryChips(categories: List<Category>, selectedId: Long?, onSelec
 }
 
 @Composable
-private fun BookGrid(books: List<Book>, newBookIds: Set<Long>, onBookClick: (Book) -> Unit) {
+private fun BookGrid(
+    books: List<Book>,
+    newBookIds: Set<Long>,
+    onBookClick: (Book) -> Unit,
+    onDeleteBook: (Book) -> Unit,
+) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
@@ -281,7 +298,12 @@ private fun BookGrid(books: List<Book>, newBookIds: Set<Long>, onBookClick: (Boo
         modifier = Modifier.fillMaxSize(),
     ) {
         items(books, key = { it.id }) { book ->
-            BookCard(book = book, onClick = { onBookClick(book) }, isNew = book.id in newBookIds)
+            BookCard(
+                book = book,
+                onClick = { onBookClick(book) },
+                isNew = book.id in newBookIds,
+                onDelete = { onDeleteBook(book) },
+            )
         }
     }
 }

@@ -73,6 +73,14 @@ fun MainScreen(user: User, onLogout: () -> Unit) {
         }
     }
 
+    LaunchedEffect(libraryViewModel) {
+        libraryViewModel.uiState.map { it.message }.filterNotNull().collect { message ->
+            libraryViewModel.consumeMessage()
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(message)
+        }
+    }
+
     LaunchedEffect(exploreViewModel) {
         exploreViewModel.uiState.map { it.message }.filterNotNull().collect { message ->
             exploreViewModel.consumeMessage()
