@@ -4,9 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
             SABUTheme {
                 LocalNetworkPermissionGate()
 
-                var currentUser by remember { mutableStateOf(container.session.user) }
+                val currentUser by container.session.userFlow.collectAsState()
                 var authMode by rememberSaveable { mutableStateOf(AuthMode.Login) }
                 val scope = rememberCoroutineScope()
 
@@ -42,16 +42,15 @@ class MainActivity : ComponentActivity() {
                             scope.launch {
                                 container.authRepository.logout()
                                 authMode = AuthMode.Login
-                                currentUser = null
                             }
                         },
                     )
                     authMode == AuthMode.Login -> LoginRoute(
-                        onLoginSuccess = { currentUser = it },
+                        onLoginSuccess = {},
                         onGoToRegister = { authMode = AuthMode.Register },
                     )
                     else -> RegisterRoute(
-                        onRegisterSuccess = { currentUser = it },
+                        onRegisterSuccess = {},
                         onGoToLogin = { authMode = AuthMode.Login },
                     )
                 }

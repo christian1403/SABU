@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import com.example.sabu.BuildConfig
 import com.example.sabu.data.SessionManager
+import com.example.sabu.data.local.EncryptedSessionStore
 import com.example.sabu.data.local.LocalCategoryStore
 import com.example.sabu.data.local.ReaderPrefs
 import com.example.sabu.data.repository.BookFileRepository
@@ -40,7 +41,7 @@ class AppContainer(
 
     private val appContext = context.applicationContext
 
-    val session = SessionManager()
+    val session = SessionManager(EncryptedSessionStore(appContext))
 
     private val api by lazy { ApiClient.create(session) }
 

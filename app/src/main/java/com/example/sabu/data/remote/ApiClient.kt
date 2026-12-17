@@ -25,8 +25,11 @@ object ApiClient {
             .addInterceptor { chain ->
                 val builder = chain.request().newBuilder()
                     .header("Accept", "application/json")
-                session.token?.let { builder.header("Authorization", "Bearer $it") }
-                chain.proceed(builder.build())
+                val token = session.token
+                token?.let { builder.header("Authorization", "Bearer $it") }
+                val response = chain.proceed(builder.build())
+                if (response.code == 401 && token != null) session.expire(token)
+                response
             }
             .apply {
                 if (BuildConfig.DEBUG) {
