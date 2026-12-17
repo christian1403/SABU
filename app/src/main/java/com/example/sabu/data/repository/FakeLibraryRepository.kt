@@ -79,7 +79,13 @@ class FakeLibraryRepository(private val networkDelayMs: Long = 700) : LibraryRep
         }
     }
 
-    suspend fun addImportedBook(title: String, author: String?, categoryIds: List<Long>, format: BookFormat): Book =
+    suspend fun addImportedBook(
+        title: String,
+        author: String?,
+        categoryIds: List<Long>,
+        format: BookFormat,
+        coverUrl: String? = null,
+    ): Book =
         mutex.withLock {
             val id = nextBookId++
             Book(
@@ -87,6 +93,7 @@ class FakeLibraryRepository(private val networkDelayMs: Long = 700) : LibraryRep
                 title = title,
                 author = author,
                 source = BookSource.LOCAL,
+                coverUrl = coverUrl,
                 coverColor = COVER_PALETTE[(id % COVER_PALETTE.size).toInt()],
                 categoryIds = categoryIds.filter { cid -> categories.any { it.id == cid } },
                 format = format.apiValue,

@@ -159,6 +159,25 @@ object SabuIcons {
         }
     }
 
+    val Image: ImageVector by lazy {
+        strokeIcon("image") {
+            moveTo(4f, 5f); lineTo(20f, 5f); lineTo(20f, 19f); lineTo(4f, 19f); close()
+            moveTo(4f, 16f); lineTo(9f, 11f); lineTo(13f, 15f); lineTo(15.5f, 12.5f); lineTo(20f, 17f)
+            moveTo(16.5f, 8.8f); lineTo(16.5f, 9.2f)
+        }
+    }
+
+    val Camera: ImageVector by lazy {
+        strokeIcon("camera") {
+            moveTo(3f, 8f); lineTo(7.5f, 8f); lineTo(9f, 5.5f); lineTo(15f, 5.5f); lineTo(16.5f, 8f)
+            lineTo(21f, 8f); lineTo(21f, 19f); lineTo(3f, 19f); close()
+            moveTo(15.5f, 13.5f)
+            arcTo(3.5f, 3.5f, 0f, true, true, 8.5f, 13.5f)
+            arcTo(3.5f, 3.5f, 0f, true, true, 15.5f, 13.5f)
+            close()
+        }
+    }
+
     val VisibilityOff: ImageVector by lazy {
         strokeIcon("visibility_off") {
             moveTo(2f, 12f)

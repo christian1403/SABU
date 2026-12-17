@@ -32,6 +32,7 @@ class FakeImportRepository(
             author = request.author?.trim()?.ifEmpty { null },
             categoryIds = request.categoryIds,
             format = format,
+            coverUrl = request.coverUri,
         )
         return ApiResult.Success(book)
     }
