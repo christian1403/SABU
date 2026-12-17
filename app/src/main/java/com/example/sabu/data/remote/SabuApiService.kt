@@ -59,6 +59,7 @@ interface SabuApiService {
         @Part file: MultipartBody.Part,
         @Part("judul") judul: RequestBody,
         @Part("penulis") penulis: RequestBody?,
+        @Part sampul: MultipartBody.Part? = null,
     ): Response<ApiEnvelope<EbookDto>>
 
     @DELETE("ebooks/{id}")
