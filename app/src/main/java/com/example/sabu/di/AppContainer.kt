@@ -5,6 +5,10 @@ import android.os.Build
 import com.example.sabu.BuildConfig
 import com.example.sabu.data.SessionManager
 import com.example.sabu.data.local.LocalCategoryStore
+import com.example.sabu.data.local.ReaderPrefs
+import com.example.sabu.data.repository.BookFileRepository
+import com.example.sabu.data.repository.FakeBookFileRepository
+import com.example.sabu.data.repository.RemoteBookFileRepository
 import com.example.sabu.data.local.SharedPrefsKeyValueStore
 import com.example.sabu.data.remote.ApiClient
 import com.example.sabu.data.repository.AuthRepository
@@ -73,6 +77,17 @@ class AppContainer(
         } else {
             RemoteImportRepository(api, appContext.contentResolver, categoryStore)
         }
+
+    val bookFileRepository: BookFileRepository =
+        if (useDummyLibrary) {
+            FakeBookFileRepository()
+        } else {
+            RemoteBookFileRepository(mediaHttpClient, BuildConfig.API_BASE_URL, appContext.cacheDir)
+        }
+
+    val readerPrefs: ReaderPrefs by lazy {
+        ReaderPrefs(SharedPrefsKeyValueStore(appContext, "sabu_reader"), userId = { session.user?.id })
+    }
 
     val exploreRepository: ExploreRepository =
         if (useDummyExplore) FakeExploreRepository(fakeLibrary) else RemoteExploreRepository(api)
