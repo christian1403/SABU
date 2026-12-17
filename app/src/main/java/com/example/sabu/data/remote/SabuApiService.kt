@@ -63,7 +63,7 @@ interface SabuApiService {
     ): Response<ApiEnvelope<EbookDto>>
 
     @DELETE("ebooks/{id}")
-    suspend fun deleteEbook(@Path("id") id: Long): Response<ApiEnvelope<JsonObject>>
+    suspend fun deleteEbook(@Path("id") id: Long): Response<Unit>
 
     @GET("explore/sections")
     suspend fun getExploreSections(): Response<DataResponse<List<ExploreSection>>>

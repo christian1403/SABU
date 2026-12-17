@@ -101,6 +101,12 @@ class FakeLibraryRepository(private val networkDelayMs: Long = 700) : LibraryRep
             ).also { books += it }
         }
 
+    override suspend fun deleteBook(id: Long): ApiResult<Unit> {
+        delay(networkDelayMs)
+        mutex.withLock { books.removeAll { it.id == id } }
+        return ApiResult.Success(Unit)
+    }
+
     suspend fun booksByExternalId(): Map<String, Book> =
         mutex.withLock { books.filter { it.externalId != null }.associateBy { it.externalId!! } }
 

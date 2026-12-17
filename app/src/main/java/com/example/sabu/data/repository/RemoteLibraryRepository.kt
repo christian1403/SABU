@@ -38,6 +38,22 @@ class RemoteLibraryRepository(
             ?: nameError("Kategori “$trimmed” sudah ada")
     }
 
+    override suspend fun deleteBook(id: Long): ApiResult<Unit> =
+        when (val result = safeApiCall { api.deleteEbook(id) }) {
+            is ApiResult.Success -> forgetBook(id)
+            is ApiResult.HttpError -> when (result.code) {
+                404 -> forgetBook(id)
+                403 -> result.copy(message = "Kamu tidak punya akses untuk menghapus buku ini.")
+                else -> result
+            }
+            is ApiResult.NetworkError -> result
+        }
+
+    private suspend fun forgetBook(id: Long): ApiResult<Unit> {
+        categoryStore.setCategories(id, emptyList())
+        return ApiResult.Success(Unit)
+    }
+
     private suspend fun fetchAllEbooks(query: String?): ApiResult<List<EbookDto>> {
         val all = mutableListOf<EbookDto>()
         var page = 1

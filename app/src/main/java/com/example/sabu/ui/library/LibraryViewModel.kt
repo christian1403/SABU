@@ -26,6 +26,10 @@ data class LibraryUiState(
     val isLoading: Boolean = true,
     val error: String? = null,
     val newBookIds: Set<Long> = emptySet(),
+    val pendingDelete: Book? = null,
+    val isDeleting: Boolean = false,
+    val deleteError: String? = null,
+    val message: String? = null,
 ) {
     val selectedCategory: Category? get() = categories.firstOrNull { it.id == selectedCategoryId }
 }
@@ -74,6 +78,40 @@ class LibraryViewModel(private val repository: LibraryRepository) : ViewModel() 
         _uiState.update { it.copy(query = "") }
         loadBooks()
     }
+
+    fun requestDelete(book: Book) =
+        _uiState.update { it.copy(pendingDelete = book, isDeleting = false, deleteError = null) }
+
+    fun cancelDelete() {
+        if (_uiState.value.isDeleting) return
+        _uiState.update { it.copy(pendingDelete = null, deleteError = null) }
+    }
+
+    fun confirmDelete() {
+        val state = _uiState.value
+        val book = state.pendingDelete ?: return
+        if (state.isDeleting) return
+        _uiState.update { it.copy(isDeleting = true, deleteError = null) }
+        viewModelScope.launch {
+            when (val result = repository.deleteBook(book.id)) {
+                is ApiResult.Success -> {
+                    _uiState.update { s ->
+                        s.copy(
+                            books = s.books.filterNot { it.id == book.id },
+                            newBookIds = s.newBookIds - book.id,
+                            pendingDelete = null,
+                            isDeleting = false,
+                            message = "“${book.title}” dihapus dari Pustaka.",
+                        )
+                    }
+                    refresh()
+                }
+                is ApiResult.Failure -> _uiState.update { it.copy(isDeleting = false, deleteError = result.message) }
+            }
+        }
+    }
+
+    fun consumeMessage() = _uiState.update { it.copy(message = null) }
 
     private fun loadBooks(debounceMs: Long = 0) {
         booksJob?.cancel()
