@@ -159,6 +159,68 @@ object SabuIcons {
         }
     }
 
+    val Tune: ImageVector by lazy {
+        strokeIcon("tune") {
+            moveTo(4f, 7f); lineTo(20f, 7f)
+            moveTo(4f, 17f); lineTo(20f, 17f)
+            moveTo(9f, 4.5f); lineTo(9f, 9.5f)
+            moveTo(15f, 14.5f); lineTo(15f, 19.5f)
+        }
+    }
+
+    val SwipeHorizontal: ImageVector by lazy {
+        strokeIcon("swipe_horizontal") {
+            moveTo(4f, 12f); lineTo(20f, 12f)
+            moveTo(8f, 8f); lineTo(4f, 12f); lineTo(8f, 16f)
+            moveTo(16f, 8f); lineTo(20f, 12f); lineTo(16f, 16f)
+        }
+    }
+
+    val SwipeVertical: ImageVector by lazy {
+        strokeIcon("swipe_vertical") {
+            moveTo(12f, 4f); lineTo(12f, 20f)
+            moveTo(8f, 8f); lineTo(12f, 4f); lineTo(16f, 8f)
+            moveTo(8f, 16f); lineTo(12f, 20f); lineTo(16f, 16f)
+        }
+    }
+
+    val MoreVert: ImageVector by lazy {
+        strokeIcon("more_vert") {
+            moveTo(12f, 5.8f); lineTo(12f, 6.2f)
+            moveTo(12f, 11.8f); lineTo(12f, 12.2f)
+            moveTo(12f, 17.8f); lineTo(12f, 18.2f)
+        }
+    }
+
+    val Trash: ImageVector by lazy {
+        strokeIcon("trash") {
+            moveTo(4f, 7f); lineTo(20f, 7f)
+            moveTo(9f, 7f); lineTo(9f, 4.5f); lineTo(15f, 4.5f); lineTo(15f, 7f)
+            moveTo(6f, 7f); lineTo(7f, 20f); lineTo(17f, 20f); lineTo(18f, 7f)
+            moveTo(10f, 11f); lineTo(10f, 16f)
+            moveTo(14f, 11f); lineTo(14f, 16f)
+        }
+    }
+
+    val Image: ImageVector by lazy {
+        strokeIcon("image") {
+            moveTo(4f, 5f); lineTo(20f, 5f); lineTo(20f, 19f); lineTo(4f, 19f); close()
+            moveTo(4f, 16f); lineTo(9f, 11f); lineTo(13f, 15f); lineTo(15.5f, 12.5f); lineTo(20f, 17f)
+            moveTo(16.5f, 8.8f); lineTo(16.5f, 9.2f)
+        }
+    }
+
+    val Camera: ImageVector by lazy {
+        strokeIcon("camera") {
+            moveTo(3f, 8f); lineTo(7.5f, 8f); lineTo(9f, 5.5f); lineTo(15f, 5.5f); lineTo(16.5f, 8f)
+            lineTo(21f, 8f); lineTo(21f, 19f); lineTo(3f, 19f); close()
+            moveTo(15.5f, 13.5f)
+            arcTo(3.5f, 3.5f, 0f, true, true, 8.5f, 13.5f)
+            arcTo(3.5f, 3.5f, 0f, true, true, 15.5f, 13.5f)
+            close()
+        }
+    }
+
     val VisibilityOff: ImageVector by lazy {
         strokeIcon("visibility_off") {
             moveTo(2f, 12f)

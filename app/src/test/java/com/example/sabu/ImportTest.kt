@@ -1,6 +1,7 @@
 package com.example.sabu
 
 import com.example.sabu.data.ApiResult
+import com.example.sabu.data.local.CoverImageEncoder
 import com.example.sabu.data.model.BookFormat
 import com.example.sabu.data.model.ImportRequest
 import com.example.sabu.data.model.PickedFile
@@ -121,6 +122,50 @@ class ImportTest {
         assertEquals(1, summary.added.size)
         assertEquals("Christian", summary.added.single().author)
         assertEquals(listOf(4L), summary.added.single().categoryIds)
+    }
+
+    @Test
+    fun review_coverIsSentWithImport() = runTest(dispatcher) {
+        val vm = newViewModel()
+        vm.onFilesPicked(SampleFiles.single)
+        idle()
+
+        vm.onCoverPicked("content://media/picker/0/cover.jpg")
+        assertEquals("content://media/picker/0/cover.jpg", (vm.uiState.value.step as ImportStep.Review).coverUri)
+
+        vm.confirmReview()
+        idle()
+
+        assertEquals("content://media/picker/0/cover.jpg", vm.uiState.value.result!!.added.single().coverUrl)
+    }
+
+    @Test
+    fun review_coverCanBeRemovedAndCancelledPickKeepsIt() = runTest(dispatcher) {
+        val vm = newViewModel()
+        vm.onFilesPicked(SampleFiles.single)
+
+        vm.onCoverPicked("content://a")
+        vm.onCoverPicked(null)
+        assertEquals("content://a", (vm.uiState.value.step as ImportStep.Review).coverUri)
+
+        vm.onCoverUnavailable("Aplikasi kamera tidak ditemukan.")
+        assertEquals("Aplikasi kamera tidak ditemukan.", (vm.uiState.value.step as ImportStep.Review).coverError)
+
+        vm.removeCover()
+        val review = vm.uiState.value.step as ImportStep.Review
+        assertNull(review.coverUri)
+        assertNull(review.coverError)
+
+        vm.confirmReview()
+        idle()
+        assertNull(vm.uiState.value.result!!.added.single().coverUrl)
+    }
+
+    @Test
+    fun coverSampleSize_keepsLongestSideAtLeastTarget() {
+        assertEquals(1, CoverImageEncoder.sampleSize(1000, 800, 1200))
+        assertEquals(2, CoverImageEncoder.sampleSize(3000, 4000, 1200))
+        assertEquals(4, CoverImageEncoder.sampleSize(6000, 8000, 1200))
     }
 
     @Test

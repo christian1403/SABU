@@ -10,4 +10,6 @@ interface LibraryRepository {
     suspend fun getBooks(categoryId: Long? = null, query: String? = null): ApiResult<List<Book>>
 
     suspend fun createCategory(name: String): ApiResult<Category>
+
+    suspend fun deleteBook(id: Long): ApiResult<Unit>
 }

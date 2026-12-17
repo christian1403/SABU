@@ -35,6 +35,8 @@ sealed interface ImportStep {
         val author: String = "",
         val selectedCategoryIds: Set<Long> = emptySet(),
         val titleError: String? = null,
+        val coverUri: String? = null,
+        val coverError: String? = null,
     ) : ImportStep
 
     data class Progress(val items: List<ImportItem>) : ImportStep {
@@ -154,6 +156,15 @@ class ImportViewModel(
         it.copy(selectedCategoryIds = if (id in it.selectedCategoryIds) it.selectedCategoryIds - id else it.selectedCategoryIds + id)
     }
 
+    fun onCoverPicked(uri: String?) {
+        if (uri == null) return
+        updateReview { it.copy(coverUri = uri, coverError = null) }
+    }
+
+    fun onCoverUnavailable(message: String) = updateReview { it.copy(coverError = message) }
+
+    fun removeCover() = updateReview { it.copy(coverUri = null, coverError = null) }
+
     fun confirmReview() {
         val review = _uiState.value.step as? ImportStep.Review ?: return
         if (review.title.isBlank()) {
@@ -167,6 +178,7 @@ class ImportViewModel(
                     title = review.title.trim(),
                     author = review.author.trim().ifEmpty { null },
                     categoryIds = review.selectedCategoryIds.toList(),
+                    coverUri = review.coverUri,
                 )
             )
         )
