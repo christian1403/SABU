@@ -12,8 +12,8 @@ interface KeyValueStore {
     fun put(key: String, value: String)
 }
 
-class SharedPrefsKeyValueStore(context: Context) : KeyValueStore {
-    private val prefs = context.applicationContext.getSharedPreferences("sabu_categories", Context.MODE_PRIVATE)
+class SharedPrefsKeyValueStore(context: Context, name: String = "sabu_categories") : KeyValueStore {
+    private val prefs = context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
     override fun get(key: String): String? = prefs.getString(key, null)
     override fun put(key: String, value: String) {
         prefs.edit().putString(key, value).apply()
