@@ -34,6 +34,7 @@ data class ImportRequest(
     val title: String,
     val author: String?,
     val categoryIds: List<Long> = emptyList(),
+    val coverUri: String? = null,
 )
 
 fun titleFromFileName(fileName: String): String {

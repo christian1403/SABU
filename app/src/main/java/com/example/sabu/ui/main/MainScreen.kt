@@ -15,14 +15,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.sabu.data.model.Book
 import com.example.sabu.data.model.User
+import com.example.sabu.data.remote.ApiClient
 import com.example.sabu.ui.components.SabuIcons
 import com.example.sabu.ui.explore.ExploreRoute
 import com.example.sabu.ui.explore.ExploreViewModel
@@ -31,9 +33,9 @@ import com.example.sabu.ui.importbook.ImportSummary
 import com.example.sabu.ui.importbook.ImportViewModel
 import com.example.sabu.ui.library.LibraryRoute
 import com.example.sabu.ui.library.LibraryViewModel
+import com.example.sabu.ui.reader.ReaderRoute
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 enum class MainTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     Explore("Jelajah", SabuIcons.Explore, SabuIcons.Explore),
@@ -44,18 +46,12 @@ enum class MainTab(val label: String, val icon: ImageVector, val selectedIcon: I
 fun MainScreen(user: User, onLogout: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(MainTab.Library) }
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
     val libraryViewModel: LibraryViewModel = viewModel(key = "library-${user.id}", factory = LibraryViewModel.Factory)
     val importViewModel: ImportViewModel = viewModel(key = "import-${user.id}", factory = ImportViewModel.Factory)
     val exploreViewModel: ExploreViewModel = viewModel(key = "explore-${user.id}", factory = ExploreViewModel.Factory)
 
-    fun comingSoon(what: String) {
-        scope.launch {
-            snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar("$what segera hadir.")
-        }
-    }
+    var readingBook by rememberSaveable(stateSaver = BookSaver) { mutableStateOf<Book?>(null) }
 
     LaunchedEffect(importViewModel) {
         importViewModel.uiState.map { it.result }.filterNotNull().collect { summary ->
@@ -68,8 +64,16 @@ fun MainScreen(user: User, onLogout: () -> Unit) {
             snackbar.currentSnackbarData?.dismiss()
             val result = snackbar.showSnackbar(message, actionLabel = action, duration = SnackbarDuration.Long)
             if (result == SnackbarResult.ActionPerformed) {
-                if (action == ACTION_READ) comingSoon("Pembaca buku") else importViewModel.showDetails()
+                if (action == ACTION_READ) readingBook = summary.added.first() else importViewModel.showDetails()
             }
+        }
+    }
+
+    LaunchedEffect(libraryViewModel) {
+        libraryViewModel.uiState.map { it.message }.filterNotNull().collect { message ->
+            libraryViewModel.consumeMessage()
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(message)
         }
     }
 
@@ -109,7 +113,7 @@ fun MainScreen(user: User, onLogout: () -> Unit) {
                 user = user,
                 onLogout = onLogout,
                 onImportClick = importViewModel::start,
-                onBookClick = { comingSoon("Pembaca buku") },
+                onBookClick = { readingBook = it },
                 modifier = contentModifier,
                 viewModel = libraryViewModel,
             )
@@ -124,7 +128,16 @@ fun MainScreen(user: User, onLogout: () -> Unit) {
     }
 
     ImportFlowHost(importViewModel)
+
+    readingBook?.let { book ->
+        ReaderRoute(book = book, onClose = { readingBook = null })
+    }
 }
+
+private val BookSaver = Saver<Book?, String>(
+    save = { book -> book?.let { ApiClient.json.encodeToString(Book.serializer(), it) } ?: "" },
+    restore = { raw -> raw.takeIf { it.isNotEmpty() }?.let { ApiClient.json.decodeFromString(Book.serializer(), it) } },
+)
 
 private const val ACTION_READ = "Baca"
 private const val ACTION_DETAILS = "Lihat detail"

@@ -3,6 +3,7 @@ package com.example.sabu.ui.importbook
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,8 +47,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -98,6 +101,11 @@ fun ImportFlowHost(viewModel: ImportViewModel) {
         }
     }
     val requestNotificationPermission = rememberNotificationPermissionRequest()
+    val coverPicker = rememberCoverPicker(
+        onPicked = viewModel::onCoverPicked,
+        onUnavailable = viewModel::onCoverUnavailable,
+        onRemove = viewModel::removeCover,
+    )
 
     ImportSheet(
         step = state.step,
@@ -109,6 +117,7 @@ fun ImportFlowHost(viewModel: ImportViewModel) {
         onAuthorChange = viewModel::onAuthorChange,
         onToggleCategory = viewModel::toggleCategory,
         onNewCategory = viewModel::openNewCategory,
+        onCoverActions = coverPicker,
         onConfirmReview = viewModel::confirmReview,
         onCancelRemaining = viewModel::cancelRemaining,
     )
@@ -148,6 +157,7 @@ private fun ImportSheet(
     onAuthorChange: (String) -> Unit,
     onToggleCategory: (Long) -> Unit,
     onNewCategory: () -> Unit,
+    onCoverActions: CoverActions,
     onConfirmReview: () -> Unit,
     onCancelRemaining: () -> Unit,
 ) {
@@ -174,7 +184,7 @@ private fun ImportSheet(
             when (step) {
                 ImportStep.Intro -> IntroContent(onPickFiles, onDismiss, onUseSamples)
                 is ImportStep.Review -> ReviewContent(
-                    step, categories, onTitleChange, onAuthorChange, onToggleCategory, onNewCategory, onDismiss, onConfirmReview,
+                    step, categories, onTitleChange, onAuthorChange, onToggleCategory, onNewCategory, onCoverActions, onDismiss, onConfirmReview,
                 )
                 is ImportStep.Progress -> ProgressContent(step, onCancelRemaining)
                 else -> Unit
@@ -294,10 +304,12 @@ private fun ReviewContent(
     onAuthorChange: (String) -> Unit,
     onToggleCategory: (Long) -> Unit,
     onNewCategory: () -> Unit,
+    coverActions: CoverActions,
     onCancel: () -> Unit,
     onConfirm: () -> Unit,
 ) {
     val file = step.file
+    val coverPreview = rememberCoverPreview(step.coverUri)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SheetTitle("Periksa detail buku")
 
@@ -306,20 +318,34 @@ private fun ReviewContent(
                 modifier = Modifier
                     .width(72.dp)
                     .height(108.dp)
-                    .background(COVER_COLORS[Math.floorMod(file.name.hashCode(), COVER_COLORS.size)], RoundedCornerShape(8.dp))
-                    .padding(6.dp),
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(COVER_COLORS[Math.floorMod(file.name.hashCode(), COVER_COLORS.size)]),
                 contentAlignment = Alignment.BottomStart,
             ) {
-                Text(
-                    step.title.ifBlank { "Tanpa judul" },
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 11.sp,
-                    lineHeight = 13.sp,
-                    color = SabuPaper,
-                    maxLines = 5,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                when (coverPreview) {
+                    is CoverPreview.Ready -> Image(
+                        bitmap = coverPreview.bitmap,
+                        contentDescription = "Sampul buku",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                    CoverPreview.Loading -> CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center).size(20.dp),
+                        strokeWidth = 2.dp,
+                        color = SabuPaper,
+                    )
+                    else -> Text(
+                        step.title.ifBlank { "Tanpa judul" },
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        color = SabuPaper,
+                        maxLines = 5,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(6.dp),
+                    )
+                }
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val meta = listOfNotNull("LOKAL", file.format?.label, formatFileSize(file.sizeBytes)).joinToString(" · ")
@@ -335,6 +361,13 @@ private fun ReviewContent(
                 Text("Judul diambil dari nama file", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+
+        CoverSection(
+            hasCover = step.coverUri != null,
+            error = step.coverError
+                ?: if (coverPreview == CoverPreview.Failed) "Gambar ini tidak bisa dibaca. Pilih gambar lain." else null,
+            actions = coverActions,
+        )
 
         AuthTextField(value = step.title, onValueChange = onTitleChange, label = "Judul", error = step.titleError)
         AuthTextField(value = step.author, onValueChange = onAuthorChange, label = "Penulis", placeholder = "Belum diketahui")
@@ -372,6 +405,44 @@ private fun ReviewContent(
             TextButton(onClick = onCancel) { Text("Batal", fontWeight = FontWeight.SemiBold) }
             Button(onClick = onConfirm) { Text("Tambahkan ke Pustaka", fontWeight = FontWeight.SemiBold) }
         }
+    }
+}
+
+class CoverActions(val pickFromGallery: () -> Unit, val takePhoto: () -> Unit, val remove: () -> Unit) {
+    companion object {
+        val None = CoverActions({}, {}, {})
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CoverSection(hasCover: Boolean, error: String?, actions: CoverActions) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionLabel("Sampul (opsional)")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AssistChip(
+                onClick = actions.pickFromGallery,
+                label = { Text(if (hasCover) "Ganti dari galeri" else "Galeri", fontWeight = FontWeight.SemiBold) },
+                leadingIcon = { Icon(SabuIcons.Image, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+            )
+            AssistChip(
+                onClick = actions.takePhoto,
+                label = { Text(if (hasCover) "Foto ulang" else "Kamera", fontWeight = FontWeight.SemiBold) },
+                leadingIcon = { Icon(SabuIcons.Camera, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+            )
+            if (hasCover) {
+                AssistChip(
+                    onClick = actions.remove,
+                    label = { Text("Hapus", fontWeight = FontWeight.SemiBold) },
+                    leadingIcon = { Icon(SabuIcons.Close, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+                    colors = AssistChipDefaults.assistChipColors(
+                        labelColor = MaterialTheme.colorScheme.error,
+                        leadingIconContentColor = MaterialTheme.colorScheme.error,
+                    ),
+                )
+            }
+        }
+        error?.let { Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.error) }
     }
 }
 
@@ -576,7 +647,7 @@ private fun ReviewPreview() = PreviewSheet {
     ReviewContent(
         step = ImportStep.Review(SampleFiles.single.single(), title = "Catatan Kuliah", selectedCategoryIds = setOf(4)),
         categories = listOf(Category(1, "Novel"), Category(2, "Hikayat"), Category(4, "Kuliah"), Category(5, "Puisi")),
-        {}, {}, {}, {}, {}, {},
+        {}, {}, {}, {}, CoverActions.None, {}, {},
     )
 }
 
