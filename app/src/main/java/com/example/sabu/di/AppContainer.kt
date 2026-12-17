@@ -40,6 +40,8 @@ class AppContainer(
 
     private val api by lazy { ApiClient.create(session) }
 
+    val mediaHttpClient by lazy { ApiClient.mediaClient(session) }
+
     private val fakeLibrary by lazy { FakeLibraryRepository() }
 
     private val categoryStore by lazy {
