@@ -408,9 +408,14 @@ private fun ReviewContent(
     }
 }
 
-class CoverActions(val pickFromGallery: () -> Unit, val takePhoto: () -> Unit, val remove: () -> Unit) {
+class CoverActions(
+    val pickFromGallery: () -> Unit,
+    val pickFromFiles: () -> Unit,
+    val takePhoto: () -> Unit,
+    val remove: () -> Unit,
+) {
     companion object {
-        val None = CoverActions({}, {}, {})
+        val None = CoverActions({}, {}, {}, {})
     }
 }
 
@@ -424,6 +429,11 @@ private fun CoverSection(hasCover: Boolean, error: String?, actions: CoverAction
                 onClick = actions.pickFromGallery,
                 label = { Text(if (hasCover) "Ganti dari galeri" else "Galeri", fontWeight = FontWeight.SemiBold) },
                 leadingIcon = { Icon(SabuIcons.Image, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+            )
+            AssistChip(
+                onClick = actions.pickFromFiles,
+                label = { Text("File", fontWeight = FontWeight.SemiBold) },
+                leadingIcon = { Icon(SabuIcons.Folder, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
             )
             AssistChip(
                 onClick = actions.takePhoto,

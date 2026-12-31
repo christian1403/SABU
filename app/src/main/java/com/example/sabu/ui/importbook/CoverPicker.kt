@@ -38,6 +38,9 @@ fun rememberCoverPicker(
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         onPicked(uri?.toString())
     }
+    val files = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        onPicked(uri?.toString())
+    }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
         if (saved) onPicked(pendingCameraUri)
         pendingCameraUri = null
@@ -49,6 +52,13 @@ fun rememberCoverPicker(
                 gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             } catch (_: ActivityNotFoundException) {
                 onUnavailable("Galeri tidak tersedia di perangkat ini.")
+            }
+        },
+        pickFromFiles = {
+            try {
+                files.launch("image/*")
+            } catch (_: ActivityNotFoundException) {
+                onUnavailable("Pengelola file tidak tersedia di perangkat ini.")
             }
         },
         takePhoto = {
