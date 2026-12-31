@@ -148,6 +148,8 @@ private fun importSnackbarText(summary: ImportSummary): Pair<String, String?>? {
     val notAdded = summary.notAddedCount
     return when {
         added == 0 && notAdded == 0 -> null
+        summary.categoryNotSaved.isNotEmpty() && notAdded == 0 ->
+            "$added buku ditambahkan, tetapi kategorinya gagal disimpan" to ACTION_DETAILS
         added == 1 && notAdded == 0 -> "Buku masuk ke Pustaka" to ACTION_READ
         notAdded == 0 -> "$added buku ditambahkan" to null
         added == 0 -> "Tidak ada buku yang ditambahkan" to ACTION_DETAILS

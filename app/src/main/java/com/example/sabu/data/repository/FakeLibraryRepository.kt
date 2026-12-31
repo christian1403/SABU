@@ -79,6 +79,45 @@ class FakeLibraryRepository(private val networkDelayMs: Long = 700) : LibraryRep
         }
     }
 
+    override suspend fun renameCategory(id: Long, name: String): ApiResult<Category> {
+        delay(networkDelayMs / 2)
+        val trimmed = name.trim()
+        return mutex.withLock {
+            val index = categories.indexOfFirst { it.id == id }
+            val error = when {
+                index < 0 -> return ApiResult.HttpError(404, "Kategori tidak ditemukan.")
+                trimmed.isEmpty() -> "Nama kategori wajib diisi."
+                categories.any { it.id != id && it.name.equals(trimmed, ignoreCase = true) } -> "Kategori “$trimmed” sudah ada."
+                else -> null
+            }
+            if (error != null) {
+                ApiResult.HttpError(422, error, mapOf("name" to error))
+            } else {
+                categories[index] = categories[index].copy(name = trimmed)
+                ApiResult.Success(categories[index])
+            }
+        }
+    }
+
+    override suspend fun deleteCategory(id: Long): ApiResult<Unit> {
+        delay(networkDelayMs / 2)
+        mutex.withLock {
+            categories.removeAll { it.id == id }
+            books.replaceAll { it.copy(categoryIds = it.categoryIds - id) }
+        }
+        return ApiResult.Success(Unit)
+    }
+
+    override suspend fun setBookCategories(bookId: Long, categoryIds: List<Long>): ApiResult<Book> {
+        delay(networkDelayMs / 2)
+        return mutex.withLock {
+            val index = books.indexOfFirst { it.id == bookId }
+            if (index < 0) return ApiResult.HttpError(404, "Buku tidak ditemukan.")
+            books[index] = books[index].copy(categoryIds = categoryIds.filter { id -> categories.any { it.id == id } })
+            ApiResult.Success(books[index])
+        }
+    }
+
     suspend fun addImportedBook(
         title: String,
         author: String?,

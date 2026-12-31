@@ -11,5 +11,11 @@ interface LibraryRepository {
 
     suspend fun createCategory(name: String): ApiResult<Category>
 
+    suspend fun renameCategory(id: Long, name: String): ApiResult<Category>
+
+    suspend fun deleteCategory(id: Long): ApiResult<Unit>
+
+    suspend fun setBookCategories(bookId: Long, categoryIds: List<Long>): ApiResult<Book>
+
     suspend fun deleteBook(id: Long): ApiResult<Unit>
 }

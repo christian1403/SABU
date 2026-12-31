@@ -19,6 +19,7 @@ import com.example.sabu.data.repository.FakeExploreRepository
 import com.example.sabu.data.repository.FakeImportRepository
 import com.example.sabu.data.repository.FakeLibraryRepository
 import com.example.sabu.data.repository.ImportRepository
+import com.example.sabu.data.repository.LegacyCategoryMigrator
 import com.example.sabu.data.repository.LibraryRepository
 import com.example.sabu.data.repository.RemoteAuthRepository
 import com.example.sabu.data.repository.RemoteExploreRepository
@@ -49,8 +50,9 @@ class AppContainer(
 
     private val fakeLibrary by lazy { FakeLibraryRepository() }
 
-    private val categoryStore by lazy {
-        LocalCategoryStore(SharedPrefsKeyValueStore(appContext), userId = { session.user?.id })
+    private val legacyCategories by lazy {
+        val userId = { session.user?.id }
+        LegacyCategoryMigrator(api, LocalCategoryStore(SharedPrefsKeyValueStore(appContext), userId), userId)
     }
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -70,13 +72,13 @@ class AppContainer(
     val importNotifier: ImportNotifier = AndroidImportNotifier(appContext)
 
     val libraryRepository: LibraryRepository =
-        if (useDummyLibrary) fakeLibrary else RemoteLibraryRepository(api, categoryStore)
+        if (useDummyLibrary) fakeLibrary else RemoteLibraryRepository(api, legacyCategories)
 
     val importRepository: ImportRepository =
         if (useDummyLibrary) {
             FakeImportRepository(fakeLibrary)
         } else {
-            RemoteImportRepository(api, appContext.contentResolver, categoryStore)
+            RemoteImportRepository(api, appContext.contentResolver)
         }
 
     val bookFileRepository: BookFileRepository =

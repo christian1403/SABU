@@ -1,6 +1,8 @@
 package com.example.sabu
 
 import com.example.sabu.data.ApiResult
+import com.example.sabu.data.repository.ImportRepository
+import com.example.sabu.data.model.Book
 import com.example.sabu.data.local.CoverImageEncoder
 import com.example.sabu.data.model.BookFormat
 import com.example.sabu.data.model.ImportRequest
@@ -213,6 +215,28 @@ class ImportTest {
         val summary = vm.uiState.value.result!!
         assertEquals(1, summary.added.size)
         assertEquals(3, summary.cancelled.size)
+    }
+
+    @Test
+    fun categorySaveFailure_keepsBookAddedAndIsReported() = runTest(dispatcher) {
+        val withoutCategories = object : ImportRepository {
+            override suspend fun importBook(request: ImportRequest, onProgress: (Float) -> Unit): ApiResult<Book> =
+                ApiResult.Success(Book(id = 99, title = request.title))
+        }
+        val vm = ImportViewModel(withoutCategories, library)
+        vm.onFilesPicked(SampleFiles.single)
+        idle()
+        vm.openNewCategory()
+        vm.onNewCategoryNameChange("Sejarah")
+        vm.saveNewCategory()
+        idle()
+        vm.confirmReview()
+        idle()
+
+        val summary = vm.uiState.value.result!!
+        assertEquals(listOf(99L), summary.added.map { it.id })
+        assertEquals(listOf(99L), summary.categoryNotSaved.map { it.id })
+        assertTrue(summary.failed.isEmpty())
     }
 
     @Test

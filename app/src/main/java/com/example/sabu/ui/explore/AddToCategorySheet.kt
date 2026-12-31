@@ -181,7 +181,7 @@ private fun BookSummary(book: ExternalBook) {
 }
 
 @Composable
-private fun CategoryRow(category: Category, checked: Boolean, enabled: Boolean, onToggle: () -> Unit) {
+internal fun CategoryRow(category: Category, checked: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

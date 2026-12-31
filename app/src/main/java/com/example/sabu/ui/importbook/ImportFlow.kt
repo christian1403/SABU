@@ -574,15 +574,17 @@ private fun UnsupportedFormatDialog(
 }
 
 @Composable
-private fun NewCategoryDialog(
+internal fun NewCategoryDialog(
     state: NewCategoryDialogState,
     onNameChange: (String) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
+    title: String = "Kategori baru",
+    confirmLabel: String = "Buat",
 ) {
     AlertDialog(
         onDismissRequest = { if (!state.isSaving) onDismiss() },
-        title = { Text("Kategori baru") },
+        title = { Text(title) },
         text = {
             OutlinedTextField(
                 value = state.name,
@@ -600,7 +602,7 @@ private fun NewCategoryDialog(
         confirmButton = {
             TextButton(onClick = onSave, enabled = !state.isSaving) {
                 if (state.isSaving) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                else Text("Buat", fontWeight = FontWeight.SemiBold)
+                else Text(confirmLabel, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
@@ -621,6 +623,7 @@ private fun ImportSummaryDialog(summary: ImportSummary, onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SummarySection("Ditambahkan", summary.added.map { it.title })
+                SummarySection("Kategori gagal disimpan", summary.categoryNotSaved.map { it.title })
                 SummarySection("Dilewati, format tidak didukung", summary.skipped.map { it.name })
                 SummarySection("Gagal", summary.failed.map { (file, reason) -> "${file.name}: $reason" })
                 SummarySection("Dibatalkan", summary.cancelled.map { it.name })

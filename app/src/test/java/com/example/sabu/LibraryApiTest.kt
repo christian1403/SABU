@@ -6,11 +6,16 @@ import com.example.sabu.data.local.InMemoryKeyValueStore
 import com.example.sabu.data.local.LocalCategoryStore
 import com.example.sabu.data.model.ApiEnvelope
 import com.example.sabu.data.model.BookSource
+import com.example.sabu.data.model.CategoryDto
 import com.example.sabu.data.model.EbookDto
+import com.example.sabu.data.model.LibraryItemDto
+import com.example.sabu.data.model.SetCategoriesRequest
 import com.example.sabu.data.model.toBook
+import com.example.sabu.data.model.toCategory
 import com.example.sabu.data.remote.ApiClient
 import com.example.sabu.data.remote.safeApiCall
 import com.example.sabu.data.remote.unwrapEnvelope
+import com.example.sabu.data.repository.LegacyCategoryMigrator
 import com.example.sabu.data.repository.RemoteAuthRepository
 import com.example.sabu.data.repository.RemoteLibraryRepository
 import com.example.sabu.data.repository.uploadErrorMessage
@@ -49,6 +54,29 @@ class LibraryApiTest {
     }
 
     @Test
+    fun libraryItem_parsesCategories() {
+        val body = """
+            {"success":true,"message":"Pustaka berhasil diambil.","data":[{"ebook":{"id":18,"owner_id":1,
+            "judul":"Uji","penulis":"Penulis belum diketahui","sumber_tipe":"lokal","format_file":"pdf",
+            "created_at":"2026-12-01T00:00:00+00:00"},"is_favorite":false,"last_page":0,"last_read_at":null,
+            "categories":[{"id":3,"nama":"Hikayat","created_at":"2026-12-31T07:46:34+00:00"}],
+            "created_at":"2026-12-31T07:46:34+00:00"}],"meta":{"current_page":1,"per_page":100,"total":1,"last_page":1}}
+        """.trimIndent()
+        val book = ApiClient.json.decodeFromString<ApiEnvelope<List<LibraryItemDto>>>(body).data!!.single().toBook()
+        assertEquals(18L, book.id)
+        assertEquals(listOf(3L), book.categoryIds)
+        assertEquals("2026-12-31T07:46:34+00:00", book.addedAt)
+        assertNull(book.lastReadAt)
+    }
+
+    @Test
+    fun category_mapsNamaToName() {
+        val dto = ApiClient.json.decodeFromString<CategoryDto>("""{"id":3,"nama":"Hikayat","books_count":2}""")
+        assertEquals("Hikayat", dto.toCategory().name)
+        assertEquals(2, dto.toCategory().booksCount)
+    }
+
+    @Test
     fun serverDefaultAuthor_becomesUnknown() {
         val dto = EbookDto(id = 9, judul = "Catatan", penulis = "Penulis belum diketahui", sumberTipe = "eksternal")
         val book = dto.toBook()
@@ -77,8 +105,6 @@ class LibraryApiTest {
         assertEquals(listOf(novel.id), store.assignments()[5])
         assertEquals(2, store.categories().single().booksCount)
 
-        store.retainBooks(setOf(4))
-        assertEquals(1, store.categories().single().booksCount)
     }
 
     @Test
@@ -98,9 +124,8 @@ class LibraryApiTest {
         val auth = RemoteAuthRepository(api, session, deviceName = "Unit test")
         assertTrue(auth.login("cpz", "password") is ApiResult.Success)
 
-        val liveStore = LocalCategoryStore(InMemoryKeyValueStore(), userId = { session.user?.id })
-        val library = RemoteLibraryRepository(api, liveStore)
-        val category = (library.createCategory("Uji otomatis") as ApiResult.Success).data
+        val library = RemoteLibraryRepository(api)
+        val category = (library.createCategory("Uji otomatis ${System.currentTimeMillis()}") as ApiResult.Success).data
 
         val pdf = MINIMAL_PDF.toByteArray().toRequestBody("application/pdf".toMediaType())
         val text = "text/plain".toMediaType()
@@ -114,15 +139,39 @@ class LibraryApiTest {
         assertTrue(uploaded.toString(), uploaded is ApiResult.Success)
         val id = (uploaded as ApiResult.Success).data.id
         try {
-            liveStore.setCategories(id, listOf(category.id))
+            val duplicate = library.createCategory(category.name) as ApiResult.HttpError
+            assertTrue(duplicate.fieldErrors["name"].orEmpty().isNotEmpty())
+
+            val assigned = safeApiCall { api.setBookCategories(id, SetCategoriesRequest(listOf(category.id))) }
+            assertTrue(assigned.toString(), assigned is ApiResult.Success)
+            val counted = (library.getCategories() as ApiResult.Success).data.single { it.id == category.id }
+            assertEquals(1, counted.booksCount)
             val inCategory = (library.getBooks(categoryId = category.id) as ApiResult.Success).data
             assertEquals(listOf("Uji Otomatis SABU"), inCategory.map { it.title })
             assertNull(inCategory.single().author)
 
+            val renamed = (library.renameCategory(category.id, "${category.name} baru") as ApiResult.Success).data
+            assertEquals("${category.name} baru", renamed.name)
+
+            val phoneStore = LocalCategoryStore(InMemoryKeyValueStore(), userId = { session.user?.id })
+            val old = phoneStore.create(renamed.name.uppercase())!!
+            phoneStore.setCategories(id, listOf(old.id))
+            assertTrue((library.setBookCategories(id, emptyList()) as ApiResult.Success).data.categoryIds.isEmpty())
+            val migrating = RemoteLibraryRepository(api, LegacyCategoryMigrator(api, phoneStore) { session.user?.id })
+            val migrated = (migrating.getBooks() as ApiResult.Success).data.single { it.id == id }
+            assertEquals(listOf(category.id), migrated.categoryIds)
+
+            assertTrue(library.deleteCategory(category.id) is ApiResult.Success)
+            val kept = (library.getBooks() as ApiResult.Success).data.single { it.id == id }
+            assertTrue(kept.categoryIds.isEmpty())
+
             val searched = (library.getBooks(query = "uji otomatis") as ApiResult.Success).data
             assertTrue(searched.any { it.id == id })
         } finally {
-            safeApiCall { api.deleteEbook(id) }
+            val categoryDeleted = library.deleteCategory(category.id)
+            val bookDeleted = library.deleteBook(id)
+            assertTrue(categoryDeleted.toString(), categoryDeleted is ApiResult.Success)
+            assertTrue(bookDeleted.toString(), bookDeleted is ApiResult.Success)
             auth.logout()
         }
     }
