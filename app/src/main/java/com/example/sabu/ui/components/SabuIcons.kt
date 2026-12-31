@@ -108,6 +108,10 @@ object SabuIcons {
         strokeIcon("folder_plus") { folder(); moveTo(12f, 10.5f); verticalLineTo(16.5f); moveTo(9f, 13.5f); horizontalLineTo(15f) }
     }
 
+    val Folder: ImageVector by lazy {
+        strokeIcon("folder") { folder() }
+    }
+
     val FolderCheck: ImageVector by lazy {
         strokeIcon("folder_check") { folder(); moveTo(9f, 13.5f); lineTo(11.2f, 15.7f); lineTo(15f, 11.5f) }
     }
