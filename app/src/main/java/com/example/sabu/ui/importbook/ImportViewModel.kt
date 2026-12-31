@@ -66,6 +66,7 @@ data class ImportSummary(
     val skipped: List<PickedFile>,
     val failed: List<Pair<PickedFile, String>>,
     val cancelled: List<PickedFile>,
+    val categoryNotSaved: List<Book> = emptyList(),
 ) {
     val notAddedCount: Int get() = skipped.size + failed.size + cancelled.size
 }
@@ -97,6 +98,7 @@ class ImportViewModel(
     private var skippedFiles: List<PickedFile> = emptyList()
     private val added = mutableListOf<Book>()
     private val failed = mutableListOf<Pair<PickedFile, String>>()
+    private val categoryNotSaved = mutableListOf<Book>()
     private var lastSummary: ImportSummary? = null
 
     fun start() {
@@ -222,6 +224,7 @@ class ImportViewModel(
     private fun startImport(requests: List<ImportRequest>) {
         added.clear()
         failed.clear()
+        categoryNotSaved.clear()
         _uiState.update { it.copy(step = ImportStep.Progress(requests.map { r -> ImportItem(r.file) })) }
 
         importJob = viewModelScope.launch {
@@ -233,6 +236,7 @@ class ImportViewModel(
                 when (result) {
                     is ApiResult.Success -> {
                         added += result.data
+                        if (!result.data.categoryIds.containsAll(request.categoryIds)) categoryNotSaved += result.data
                         updateItem(index) { it.copy(status = ImportStatus.Done, progress = 1f) }
                     }
                     is ApiResult.Failure -> {
@@ -268,6 +272,7 @@ class ImportViewModel(
             skipped = skippedFiles,
             failed = failed.toList(),
             cancelled = step?.items.orEmpty().filter { it.status == ImportStatus.Cancelled }.map { it.file },
+            categoryNotSaved = categoryNotSaved.toList(),
         )
         lastSummary = summary
         skippedFiles = emptyList()

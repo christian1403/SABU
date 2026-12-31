@@ -84,10 +84,9 @@ class LocalCategoryStore(
         valid
     }
 
-    suspend fun retainBooks(existingBookIds: Set<Long>) = mutex.withLock {
-        val key = key() ?: return
-        val s = load(key)
-        val kept = s.assignments.filterKeys { it.toLong() in existingBookIds }
-        if (kept.size != s.assignments.size) save(key, s.copy(assignments = kept))
-    }
+    fun isMigrated(userId: Long): Boolean = storage.get(migratedKey(userId)) != null
+
+    fun markMigrated(userId: Long) = storage.put(migratedKey(userId), "1")
+
+    private fun migratedKey(userId: Long) = "categories_migrated_user_$userId"
 }

@@ -26,6 +26,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -69,6 +71,7 @@ import com.example.sabu.BuildConfig
 import com.example.sabu.ui.components.MessageState
 import com.example.sabu.ui.components.SabuIcons
 import com.example.sabu.ui.components.UserTopBar
+import com.example.sabu.ui.importbook.NewCategoryDialog
 import com.example.sabu.ui.theme.SABUTheme
 
 @Composable
@@ -90,6 +93,8 @@ fun LibraryRoute(
         onRetry = viewModel::refresh,
         onBookClick = onBookClick,
         onDeleteBook = viewModel::requestDelete,
+        onEditBookCategories = viewModel::editBookCategories,
+        onManageCategories = viewModel::openCategoryManager,
         onImportClick = onImportClick,
         onLogout = onLogout,
         modifier = modifier,
@@ -103,6 +108,45 @@ fun LibraryRoute(
             onConfirm = viewModel::confirmDelete,
             onDismiss = viewModel::cancelDelete,
         )
+    }
+
+    if (state.isManagingCategories) {
+        ManageCategoriesSheet(
+            categories = state.categories,
+            categoriesError = state.categoriesError,
+            onNewCategory = viewModel::openNewCategory,
+            onRename = viewModel::openRenameCategory,
+            onDelete = viewModel::requestDeleteCategory,
+            onDismiss = viewModel::closeCategoryManager,
+        )
+    }
+
+    state.bookCategories?.let { editing ->
+        BookCategoriesSheet(
+            state = editing,
+            categories = state.categories,
+            categoriesError = state.categoriesError,
+            onToggle = viewModel::toggleBookCategory,
+            onNewCategory = viewModel::openNewCategory,
+            onSave = viewModel::saveBookCategories,
+            onDismiss = viewModel::closeBookCategories,
+        )
+    }
+
+    state.categoryNameDialog?.let { dialog ->
+        val renaming = state.renamingCategoryId != null
+        NewCategoryDialog(
+            state = dialog,
+            onNameChange = viewModel::onCategoryNameChange,
+            onSave = viewModel::saveCategoryName,
+            onDismiss = viewModel::closeCategoryNameDialog,
+            title = if (renaming) "Ubah nama kategori" else "Kategori baru",
+            confirmLabel = if (renaming) "Simpan" else "Buat",
+        )
+    }
+
+    state.deleteCategory?.let {
+        DeleteCategoryDialog(it, onConfirm = viewModel::confirmDeleteCategory, onDismiss = viewModel::cancelDeleteCategory)
     }
 }
 
@@ -119,6 +163,8 @@ fun LibraryScreen(
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
     onDeleteBook: (Book) -> Unit = {},
+    onEditBookCategories: (Book) -> Unit = {},
+    onManageCategories: () -> Unit = {},
 ) {
     val hasBooks = state.books.isNotEmpty()
     val selectedCategory = state.selectedCategory
@@ -154,6 +200,7 @@ fun LibraryScreen(
                 categories = state.categories,
                 selectedId = state.selectedCategoryId,
                 onSelect = onSelectCategory,
+                onManage = onManageCategories,
             )
 
             if (hasBooks) {
@@ -186,7 +233,7 @@ fun LibraryScreen(
                         MessageState(
                             icon = SabuIcons.LibraryOutline,
                             title = "Belum ada buku di $name",
-                            body = "Impor buku lalu pilih kategori $name saat memeriksa detailnya.",
+                            body = "Buka menu ⋮ pada buku lalu pilih Atur kategori, atau impor buku baru ke $name.",
                             primaryAction = "Impor buku" to onImportClick,
                             secondaryAction = "Lihat semua buku" to { onSelectCategory(null) },
                         )
@@ -198,7 +245,13 @@ fun LibraryScreen(
                         primaryAction = "Impor buku" to onImportClick,
                     )
                     else -> {
-                        BookGrid(books = state.books, newBookIds = state.newBookIds, onBookClick = onBookClick, onDeleteBook = onDeleteBook)
+                        BookGrid(
+                            books = state.books,
+                            newBookIds = state.newBookIds,
+                            onBookClick = onBookClick,
+                            onDeleteBook = onDeleteBook,
+                            onEditCategories = onEditBookCategories,
+                        )
                         if (state.isLoading) {
                             LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
                         }
@@ -263,7 +316,12 @@ private fun SearchField(query: String, placeholder: String, onQueryChange: (Stri
 }
 
 @Composable
-private fun CategoryChips(categories: List<Category>, selectedId: Long?, onSelect: (Long?) -> Unit) {
+private fun CategoryChips(
+    categories: List<Category>,
+    selectedId: Long?,
+    onSelect: (Long?) -> Unit,
+    onManage: () -> Unit,
+) {
     val items = listOf<Pair<Long?, String>>(null to "Semua") + categories.map { it.id to it.name }
     LazyRow(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
@@ -280,6 +338,15 @@ private fun CategoryChips(categories: List<Category>, selectedId: Long?, onSelec
                 } else null,
             )
         }
+        item(key = "manage") {
+            AssistChip(
+                onClick = onManage,
+                label = { Text("Kelola kategori", fontWeight = FontWeight.SemiBold) },
+                leadingIcon = {
+                    Icon(SabuIcons.Folder, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
+                },
+            )
+        }
     }
 }
 
@@ -289,6 +356,7 @@ private fun BookGrid(
     newBookIds: Set<Long>,
     onBookClick: (Book) -> Unit,
     onDeleteBook: (Book) -> Unit,
+    onEditCategories: (Book) -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
@@ -303,6 +371,7 @@ private fun BookGrid(
                 onClick = { onBookClick(book) },
                 isNew = book.id in newBookIds,
                 onDelete = { onDeleteBook(book) },
+                onEditCategories = { onEditCategories(book) },
             )
         }
     }

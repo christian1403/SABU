@@ -81,6 +81,7 @@ fun BookCard(
     modifier: Modifier = Modifier,
     isNew: Boolean = false,
     onDelete: (() -> Unit)? = null,
+    onEditCategories: () -> Unit = {},
 ) {
     val author = book.author ?: UNKNOWN_AUTHOR
     val badge = if (isNew) "Baru · ${book.source.label}" else book.source.label
@@ -104,7 +105,10 @@ fun BookCard(
                     append("${book.title}, $author, sumber ${book.source.label.lowercase()}")
                 }
                 if (onDelete != null) {
-                    customActions = listOf(CustomAccessibilityAction("Hapus") { onDelete(); true })
+                    customActions = listOf(
+                        CustomAccessibilityAction("Atur kategori") { onEditCategories(); true },
+                        CustomAccessibilityAction("Hapus") { onDelete(); true },
+                    )
                 }
             },
     ) {
@@ -185,7 +189,12 @@ fun BookCard(
                                 )
                             }
                         }
-                        BookActionsMenu(expanded = menuOpen, onDismiss = { menuOpen = false }, onDelete = onDelete)
+                        BookActionsMenu(
+                            expanded = menuOpen,
+                            onDismiss = { menuOpen = false },
+                            onEditCategories = onEditCategories,
+                            onDelete = onDelete,
+                        )
                     }
                 }
             }
@@ -194,8 +203,21 @@ fun BookCard(
 }
 
 @Composable
-private fun BookActionsMenu(expanded: Boolean, onDismiss: () -> Unit, onDelete: () -> Unit) {
+private fun BookActionsMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    onEditCategories: () -> Unit,
+    onDelete: () -> Unit,
+) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = { Text("Atur kategori") },
+            leadingIcon = { Icon(SabuIcons.Folder, contentDescription = null) },
+            onClick = {
+                onDismiss()
+                onEditCategories()
+            },
+        )
         DropdownMenuItem(
             text = { Text("Hapus", color = MaterialTheme.colorScheme.error) },
             leadingIcon = { Icon(SabuIcons.Trash, contentDescription = null, tint = MaterialTheme.colorScheme.error) },

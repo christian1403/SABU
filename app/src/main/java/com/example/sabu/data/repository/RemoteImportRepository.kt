@@ -4,9 +4,9 @@ import android.content.ContentResolver
 import android.net.Uri
 import com.example.sabu.data.ApiResult
 import com.example.sabu.data.local.CoverImageEncoder
-import com.example.sabu.data.local.LocalCategoryStore
 import com.example.sabu.data.model.Book
 import com.example.sabu.data.model.ImportRequest
+import com.example.sabu.data.model.SetCategoriesRequest
 import com.example.sabu.data.model.toBook
 import com.example.sabu.data.remote.ProgressRequestBody
 import com.example.sabu.data.remote.SabuApiService
@@ -22,7 +22,6 @@ import okhttp3.RequestBody.Companion.toRequestBody
 class RemoteImportRepository(
     private val api: SabuApiService,
     private val resolver: ContentResolver,
-    private val categoryStore: LocalCategoryStore,
 ) : ImportRepository {
 
     override suspend fun importBook(request: ImportRequest, onProgress: (Float) -> Unit): ApiResult<Book> {
@@ -58,13 +57,18 @@ class RemoteImportRepository(
         }.unwrapEnvelope()
 
         return when (result) {
-            is ApiResult.Success -> {
-                val categoryIds = categoryStore.setCategories(result.data.id, request.categoryIds)
-                ApiResult.Success(result.data.toBook(categoryIds))
-            }
+            is ApiResult.Success -> ApiResult.Success(assignCategories(result.data.toBook(), request.categoryIds))
             is ApiResult.HttpError -> result.copy(message = uploadErrorMessage(result))
             is ApiResult.NetworkError -> result
         }
+    }
+
+    // The upload already succeeded, so a failure here must not fail the import: retrying would upload a duplicate.
+    // The book is returned without categories and the import summary reports it.
+    private suspend fun assignCategories(book: Book, categoryIds: List<Long>): Book {
+        if (categoryIds.isEmpty()) return book
+        val result = safeApiCall { api.setBookCategories(book.id, SetCategoriesRequest(categoryIds)) }.unwrapEnvelope()
+        return if (result is ApiResult.Success) result.data.toBook() else book
     }
 }
 

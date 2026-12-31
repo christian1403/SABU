@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "a6f74e8c-94b3-4f88-90b5-sabu-api-v1",
-    "name": "Api-SABU (Satuan Buku) - Fase 1",
-    "description": "Koleksi Postman siap pakai untuk backend REST API SABU (Login, Daftar Akun, Upload/Download/Read E-Book PDF & EPUB, dan Notifikasi Firebase FCM).",
+    "name": "Api-SABU (Satuan Buku)",
+    "description": "Koleksi Postman siap pakai untuk backend REST API SABU (Login, Daftar Akun, Upload/Download/Read E-Book PDF & EPUB, Notifikasi Firebase FCM, serta Pustaka & Kategori).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -16,6 +16,10 @@
     },
     {
       "key": "ebook_id",
+      "value": "1"
+    },
+    {
+      "key": "category_id",
       "value": "1"
     },
     {
@@ -363,6 +367,201 @@
               "raw": "{{base_url}}/notifications/{{notification_id}}/read",
               "host": ["{{base_url}}"],
               "path": ["notifications", "{{notification_id}}", "read"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Pustaka & Kategori",
+      "item": [
+        {
+          "name": "Daftar Pustaka (Search ?q= / Filter Kategori & Favorit)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/library",
+              "host": ["{{base_url}}"],
+              "path": ["library"],
+              "query": [
+                { "key": "q", "value": "Hikayat", "disabled": true },
+                { "key": "category_id", "value": "{{category_id}}", "disabled": true },
+                { "key": "favorit", "value": "1", "disabled": true },
+                { "key": "per_page", "value": "15", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Simpan Buku ke Pustaka",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/library/{{ebook_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["library", "{{ebook_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Atur Kategori Buku (Menggantikan Semua Kategori)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_ids\": [{{category_id}}]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/library/{{ebook_id}}/categories",
+              "host": ["{{base_url}}"],
+              "path": ["library", "{{ebook_id}}", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Tandai / Lepas Favorit (Toggle)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/library/{{ebook_id}}/favorite",
+              "host": ["{{base_url}}"],
+              "path": ["library", "{{ebook_id}}", "favorite"]
+            }
+          }
+        },
+        {
+          "name": "Simpan Progres Baca",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"last_page\": 12\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/library/{{ebook_id}}/progress",
+              "host": ["{{base_url}}"],
+              "path": ["library", "{{ebook_id}}", "progress"]
+            }
+          }
+        },
+        {
+          "name": "Hapus dari Pustaka (Upload Sendiri Terhapus Permanen)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/library/{{ebook_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["library", "{{ebook_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Daftar Kategori",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": ["{{base_url}}"],
+              "path": ["categories"]
+            }
+          }
+        },
+        {
+          "name": "Buat Kategori (+ Opsional ebook_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.id) {",
+                  "    pm.collectionVariables.set('category_id', res.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Hikayat\",\n  \"ebook_id\": {{ebook_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": ["{{base_url}}"],
+              "path": ["categories"]
+            }
+          }
+        },
+        {
+          "name": "Ubah Nama Kategori",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Hikayat Melayu\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/categories/{{category_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["categories", "{{category_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Hapus Kategori",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories/{{category_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["categories", "{{category_id}}"]
             }
           }
         }

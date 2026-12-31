@@ -33,7 +33,30 @@ data class Category(
 )
 
 @Serializable
-data class CreateCategoryRequest(val name: String)
+data class CategoryDto(
+    val id: Long,
+    val nama: String,
+    @SerialName("books_count") val booksCount: Int = 0,
+)
+
+fun CategoryDto.toCategory(): Category = Category(id = id, name = nama, booksCount = booksCount)
+
+@Serializable
+data class LibraryItemDto(
+    val ebook: EbookDto,
+    val categories: List<CategoryDto> = emptyList(),
+    @SerialName("last_read_at") val lastReadAt: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+)
+
+fun LibraryItemDto.toBook(): Book =
+    ebook.toBook(categories.map { it.id }).copy(lastReadAt = lastReadAt, addedAt = createdAt ?: ebook.createdAt)
+
+@Serializable
+data class CreateCategoryRequest(val nama: String)
+
+@Serializable
+data class SetCategoriesRequest(@SerialName("category_ids") val categoryIds: List<Long>)
 
 @Serializable
 data class DataResponse<T>(val data: T)
